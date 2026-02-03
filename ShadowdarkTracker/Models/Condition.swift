@@ -1,0 +1,26 @@
+import Foundation
+
+enum Condition: String, Codable, CaseIterable, Sendable, Comparable {
+    case blinded
+    case charmed
+    case deafened
+    case frightened
+    case grappled
+    case incapacitated
+    case invisible
+    case paralyzed
+    case petrified
+    case poisoned
+    case prone
+    case restrained
+    case stunned
+    case unconscious
+
+    var label: String {
+        rawValue.capitalized
+    }
+
+    static func < (lhs: Condition, rhs: Condition) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+}

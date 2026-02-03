@@ -1,0 +1,38 @@
+import SwiftUI
+
+struct RollLogView: View {
+    @Environment(EncounterManager.self) private var manager
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Combat Log")
+                    .font(AppFont.heading)
+                Spacer()
+                Button("Clear") {
+                    manager.encounter.rollLog.removeAll()
+                }
+                .controlSize(.regular)
+                .buttonStyle(.borderless)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+
+            Divider()
+
+            if manager.encounter.rollLog.isEmpty {
+                ContentUnavailableView("No Activity", systemImage: "scroll", description: Text("Combat actions will appear here"))
+                    .frame(maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(manager.encounter.rollLog) { entry in
+                            CombatLogEntryView(entry: entry)
+                            Divider().padding(.leading, 28)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,247 @@
+import SwiftUI
+
+struct DiceRollerPanel: View {
+    @Environment(EncounterManager.self) private var manager
+
+    @State private var dicePool: [DiceExpression] = []
+    @State private var flatModifier: Int = 0
+    @State private var mode: RollMode = .normal
+    @State private var label: String = ""
+
+    // Quick-add state
+    @State private var addCount: Int = 1
+    @State private var addSides: Int = 20
+
+    private let commonDice = [4, 6, 8, 10, 12, 20]
+
+    private func addDice(count: Int, sides: Int) {
+        if let idx = dicePool.firstIndex(where: { $0.sides == sides }) {
+            dicePool[idx].count += count
+        } else {
+            dicePool.append(DiceExpression(count: count, sides: sides, modifier: 0))
+        }
+    }
+
+    private func removeDice(at idx: Int) {
+        if dicePool[idx].count > 1 {
+            dicePool[idx].count -= 1
+        } else {
+            dicePool.remove(at: idx)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Roll label (optional)", text: $label)
+                .textFieldStyle(.roundedBorder)
+                .font(AppFont.body)
+
+            // Quick-add buttons
+            HStack(spacing: 4) {
+                ForEach(commonDice, id: \.self) { sides in
+                    Button("d\(sides)") {
+                        addDice(count: 1, sides: sides)
+                    }
+                    .controlSize(.regular)
+                    .buttonStyle(.bordered)
+                }
+            }
+
+            // Custom dice add
+            HStack(spacing: 4) {
+                TextField("#", value: $addCount, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .font(AppFont.body)
+                    .frame(width: 40)
+                Text("d")
+                    .font(AppFont.body)
+                TextField("sides", value: $addSides, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .font(AppFont.body)
+                    .frame(width: 50)
+                Button("Add") {
+                    addDice(count: addCount, sides: addSides)
+                }
+                .controlSize(.regular)
+            }
+
+            // Current pool display
+            if !dicePool.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(dicePool.enumerated()), id: \.offset) { idx, expr in
+                        HStack(spacing: 3) {
+                            Text(expr.description)
+                                .font(AppFont.mono)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(.blue.opacity(0.15))
+                                .clipShape(Capsule())
+                            Button {
+                                removeDice(at: idx)
+                            } label: {
+                                Image(systemName: "minus")
+                                    .font(AppFont.small)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    Spacer()
+                    Button("Clear") { dicePool.removeAll() }
+                        .controlSize(.regular)
+                        .buttonStyle(.borderless)
+                }
+            }
+
+            // Modifier
+            HStack {
+                Text("Modifier:")
+                    .font(AppFont.label)
+                TextField("+/-", value: $flatModifier, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .font(AppFont.body)
+                    .frame(width: 56)
+            }
+
+            // Mode selector
+            Picker("", selection: $mode) {
+                Text("Normal").tag(RollMode.normal)
+                Text("Advantage").tag(RollMode.advantage)
+                Text("Disadvantage").tag(RollMode.disadvantage)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+
+            // Roll button
+            Button {
+                performRoll()
+            } label: {
+                Text("Roll")
+                    .font(AppFont.bodyBold)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(dicePool.isEmpty)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
+    }
+
+    private func performRoll() {
+        var allValues: [Int] = []
+        var grandTotal = 0
+
+        let isSingleD20 = dicePool.count == 1 && dicePool[0].count == 1 && dicePool[0].sides == 20
+
+        if isSingleD20 {
+            let d20 = DiceRoller.rollD20(modifier: flatModifier, mode: mode)
+            allValues = d20.values
+            grandTotal = d20.total
+
+            var desc = label.isEmpty ? "Custom d20 roll" : label
+            desc += ": d20\(d20.values)"
+            if flatModifier != 0 {
+                desc += " + \(flatModifier)"
+            }
+            desc += " = \(grandTotal)"
+            if mode == .advantage { desc = "[ADV] " + desc }
+            if mode == .disadvantage { desc = "[DIS] " + desc }
+
+            let event: CombatLogEvent
+            if d20.isNat20 {
+                desc += " (NAT 20!)"
+                event = .criticalHit(damageTotal: 0)
+            } else if d20.isNat1 {
+                desc += " (NAT 1!)"
+                event = .criticalMiss
+            } else {
+                event = .attackHit(damageTotal: 0)
+            }
+
+            let combatantName = manager.selectedCombatant?.name ?? ""
+            let entry = CombatLogEntry(
+                combatantName: combatantName,
+                round: manager.encounter.currentRound,
+                description: desc,
+                event: event,
+                diceValues: allValues,
+                modifier: flatModifier,
+                total: grandTotal,
+                mode: mode
+            )
+            manager.encounter.rollLog.insert(entry, at: 0)
+        } else if mode == .normal {
+            for expr in dicePool {
+                let result = DiceRoller.roll(expr)
+                allValues.append(contentsOf: result.values)
+                grandTotal += result.total
+            }
+            grandTotal += flatModifier
+
+            let poolDesc = dicePool.map(\.description).joined(separator: " + ")
+            var desc = label.isEmpty ? "Custom roll" : label
+            desc += ": \(poolDesc)"
+            if flatModifier > 0 { desc += " + \(flatModifier)" }
+            if flatModifier < 0 { desc += " \(flatModifier)" }
+            desc += " = \(allValues) → \(grandTotal)"
+
+            let combatantName = manager.selectedCombatant?.name ?? ""
+            let entry = CombatLogEntry(
+                combatantName: combatantName,
+                round: manager.encounter.currentRound,
+                description: desc,
+                event: .customRoll(total: grandTotal),
+                diceValues: allValues,
+                modifier: flatModifier,
+                total: grandTotal,
+                mode: mode
+            )
+            manager.encounter.rollLog.insert(entry, at: 0)
+        } else {
+            // Advantage/Disadvantage: roll entire pool twice, pick best/worst
+            var valuesA: [Int] = []
+            var totalA = 0
+            var valuesB: [Int] = []
+            var totalB = 0
+
+            for expr in dicePool {
+                let a = DiceRoller.roll(expr)
+                valuesA.append(contentsOf: a.values)
+                totalA += a.total
+                let b = DiceRoller.roll(expr)
+                valuesB.append(contentsOf: b.values)
+                totalB += b.total
+            }
+            totalA += flatModifier
+            totalB += flatModifier
+
+            let pickFirst = mode == .advantage ? (totalA >= totalB) : (totalA <= totalB)
+            allValues = pickFirst ? valuesA : valuesB
+            grandTotal = pickFirst ? totalA : totalB
+            let discardedValues = pickFirst ? valuesB : valuesA
+            let discardedTotal = pickFirst ? totalB : totalA
+
+            let poolDesc = dicePool.map(\.description).joined(separator: " + ")
+            let modeTag = mode == .advantage ? "[ADV]" : "[DIS]"
+            var desc = label.isEmpty ? "Custom roll" : label
+            desc += ": \(poolDesc)"
+            if flatModifier > 0 { desc += " + \(flatModifier)" }
+            if flatModifier < 0 { desc += " \(flatModifier)" }
+            desc += " = \(allValues)→\(grandTotal) vs \(discardedValues)→\(discardedTotal)"
+            desc = "\(modeTag) " + desc
+
+            let combatantName = manager.selectedCombatant?.name ?? ""
+            let entry = CombatLogEntry(
+                combatantName: combatantName,
+                round: manager.encounter.currentRound,
+                description: desc,
+                event: .customRoll(total: grandTotal),
+                diceValues: allValues,
+                modifier: flatModifier,
+                total: grandTotal,
+                mode: mode
+            )
+            manager.encounter.rollLog.insert(entry, at: 0)
+        }
+    }
+}
