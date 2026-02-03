@@ -14,6 +14,7 @@ enum Condition: String, Codable, CaseIterable, Sendable, Comparable {
     case prone
     case restrained
     case stunned
+    case surprised
     case unconscious
 
     var label: String {

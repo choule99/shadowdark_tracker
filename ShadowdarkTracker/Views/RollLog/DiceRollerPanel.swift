@@ -6,6 +6,7 @@ struct DiceRollerPanel: View {
     @State private var dicePool: [DiceExpression] = []
     @State private var flatModifier: Int = 0
     @State private var mode: RollMode = .normal
+    @State private var isCritical: Bool = false
     @State private var label: String = ""
 
     // Quick-add state
@@ -92,7 +93,7 @@ struct DiceRollerPanel: View {
                 }
             }
 
-            // Modifier
+            // Modifier and Critical
             HStack {
                 Text("Modifier:")
                     .font(AppFont.label)
@@ -100,6 +101,18 @@ struct DiceRollerPanel: View {
                     .textFieldStyle(.roundedBorder)
                     .font(AppFont.body)
                     .frame(width: 56)
+
+                Spacer()
+
+                Toggle(isOn: $isCritical) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(isCritical ? .yellow : .secondary)
+                        Text("Critical")
+                            .font(AppFont.label)
+                    }
+                }
+                .toggleStyle(.checkbox)
             }
 
             // Mode selector
@@ -122,6 +135,23 @@ struct DiceRollerPanel: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(dicePool.isEmpty)
+
+            Divider()
+                .padding(.vertical, 4)
+
+            // Quick rolls section
+            HStack {
+                Button {
+                    manager.rollLightMishap()
+                } label: {
+                    Label("Light Mishap", systemImage: "flame")
+                        .font(AppFont.label)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+
+                Spacer()
+            }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
@@ -131,9 +161,14 @@ struct DiceRollerPanel: View {
         var allValues: [Int] = []
         var grandTotal = 0
 
+        // Apply critical: double dice count (not modifier)
+        let effectivePool: [DiceExpression] = isCritical
+            ? dicePool.map { DiceExpression(count: $0.count * 2, sides: $0.sides, modifier: $0.modifier) }
+            : dicePool
+
         let isSingleD20 = dicePool.count == 1 && dicePool[0].count == 1 && dicePool[0].sides == 20
 
-        if isSingleD20 {
+        if isSingleD20 && !isCritical {
             let d20 = DiceRoller.rollD20(modifier: flatModifier, mode: mode)
             allValues = d20.values
             grandTotal = d20.total
@@ -171,15 +206,16 @@ struct DiceRollerPanel: View {
             )
             manager.encounter.rollLog.insert(entry, at: 0)
         } else if mode == .normal {
-            for expr in dicePool {
+            for expr in effectivePool {
                 let result = DiceRoller.roll(expr)
                 allValues.append(contentsOf: result.values)
                 grandTotal += result.total
             }
             grandTotal += flatModifier
 
-            let poolDesc = dicePool.map(\.description).joined(separator: " + ")
+            let poolDesc = effectivePool.map(\.description).joined(separator: " + ")
             var desc = label.isEmpty ? "Custom roll" : label
+            if isCritical { desc = "[CRIT] " + desc }
             desc += ": \(poolDesc)"
             if flatModifier > 0 { desc += " + \(flatModifier)" }
             if flatModifier < 0 { desc += " \(flatModifier)" }
@@ -190,7 +226,7 @@ struct DiceRollerPanel: View {
                 combatantName: combatantName,
                 round: manager.encounter.currentRound,
                 description: desc,
-                event: .customRoll(total: grandTotal),
+                event: isCritical ? .criticalHit(damageTotal: grandTotal) : .customRoll(total: grandTotal),
                 diceValues: allValues,
                 modifier: flatModifier,
                 total: grandTotal,
@@ -204,7 +240,7 @@ struct DiceRollerPanel: View {
             var valuesB: [Int] = []
             var totalB = 0
 
-            for expr in dicePool {
+            for expr in effectivePool {
                 let a = DiceRoller.roll(expr)
                 valuesA.append(contentsOf: a.values)
                 totalA += a.total
@@ -221,9 +257,10 @@ struct DiceRollerPanel: View {
             let discardedValues = pickFirst ? valuesB : valuesA
             let discardedTotal = pickFirst ? totalB : totalA
 
-            let poolDesc = dicePool.map(\.description).joined(separator: " + ")
+            let poolDesc = effectivePool.map(\.description).joined(separator: " + ")
             let modeTag = mode == .advantage ? "[ADV]" : "[DIS]"
             var desc = label.isEmpty ? "Custom roll" : label
+            if isCritical { desc = "[CRIT] " + desc }
             desc += ": \(poolDesc)"
             if flatModifier > 0 { desc += " + \(flatModifier)" }
             if flatModifier < 0 { desc += " \(flatModifier)" }
@@ -235,7 +272,7 @@ struct DiceRollerPanel: View {
                 combatantName: combatantName,
                 round: manager.encounter.currentRound,
                 description: desc,
-                event: .customRoll(total: grandTotal),
+                event: isCritical ? .criticalHit(damageTotal: grandTotal) : .customRoll(total: grandTotal),
                 diceValues: allValues,
                 modifier: flatModifier,
                 total: grandTotal,

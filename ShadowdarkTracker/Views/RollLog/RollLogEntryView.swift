@@ -21,6 +21,13 @@ struct CombatLogEntryView: View {
         case .customRoll: "dice"
         case .combatantAdded: "person.badge.plus"
         case .combatantRemoved: "person.badge.minus"
+        case .luckTokenAwarded: "star.circle.fill"
+        case .luckTokenUsed: "star.circle"
+        case .lightMishap: "flame"
+        case .spellEffect: "wand.and.stars"
+        case .abilityUsed: "sparkles"
+        case .abilityRoll: "sparkles"
+        case .abilityRecharge: "arrow.clockwise"
         }
     }
 
@@ -42,6 +49,13 @@ struct CombatLogEntryView: View {
         case .customRoll: .purple
         case .combatantAdded: .blue
         case .combatantRemoved: .secondary
+        case .luckTokenAwarded: .yellow
+        case .luckTokenUsed: .yellow
+        case .lightMishap: .orange
+        case .spellEffect(_, _, let isCritical): isCritical ? .yellow : .purple
+        case .abilityUsed: .cyan
+        case .abilityRoll(_, _, let isCritical): isCritical ? .yellow : .cyan
+        case .abilityRecharge(_, let success): success ? .green : .secondary
         }
     }
 

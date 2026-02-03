@@ -27,9 +27,10 @@ struct CombatantTemplate: Codable, Identifiable, Sendable {
             attacks: combatant.attacks,
             spells: combatant.spells,
             specialAbilities: combatant.specialAbilities,
-            movement: combatant.movement,
+            movements: combatant.movements,
             level: combatant.level,
-            alignment: combatant.alignment
+            alignment: combatant.alignment,
+            isDarkAdapted: combatant.isDarkAdapted
         )
     }
 }

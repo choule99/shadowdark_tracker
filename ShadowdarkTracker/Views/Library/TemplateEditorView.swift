@@ -9,8 +9,12 @@ struct TemplateEditorView: View {
     @State private var ac = 10
     @State private var maxHP = 10
     @State private var dexMod = 0
-    @State private var movement = "near"
+    @State private var walkSpeed = 30
+    @State private var flySpeed = 0
+    @State private var swimSpeed = 0
     @State private var level = 1
+    @State private var alignment: Alignment = .neutral
+    @State private var isDarkAdapted = false
     @State private var tags = ""
 
     // Ability scores
@@ -48,12 +52,44 @@ struct TemplateEditorView: View {
                         .font(AppFont.body)
                     TextField("DEX Modifier", value: $dexMod, format: .number)
                         .font(AppFont.body)
-                    TextField("Movement", text: $movement)
-                        .font(AppFont.body)
                     TextField("Level", value: $level, format: .number)
+                        .font(AppFont.body)
+                    Picker("Alignment", selection: $alignment) {
+                        ForEach(Alignment.allCases, id: \.self) { a in
+                            Text(a.label).tag(a)
+                        }
+                    }
+                    .font(AppFont.body)
+                    Toggle("Dark-Adapted", isOn: $isDarkAdapted)
                         .font(AppFont.body)
                     TextField("Tags (comma-separated)", text: $tags)
                         .font(AppFont.body)
+                }
+
+                Section("Movement (ft)") {
+                    HStack {
+                        VStack {
+                            Text("Walk").font(AppFont.label)
+                            TextField("Walk", value: $walkSpeed, format: .number)
+                                .textFieldStyle(.roundedBorder)
+                                .font(AppFont.mono)
+                                .frame(width: 60)
+                        }
+                        VStack {
+                            Text("Fly").font(AppFont.label)
+                            TextField("Fly", value: $flySpeed, format: .number)
+                                .textFieldStyle(.roundedBorder)
+                                .font(AppFont.mono)
+                                .frame(width: 60)
+                        }
+                        VStack {
+                            Text("Swim").font(AppFont.label)
+                            TextField("Swim", value: $swimSpeed, format: .number)
+                                .textFieldStyle(.roundedBorder)
+                                .font(AppFont.mono)
+                                .frame(width: 60)
+                        }
+                    }
                 }
 
                 Section("Ability Scores") {
@@ -103,11 +139,24 @@ struct TemplateEditorView: View {
                 Button("Save") {
                     let scores = AbilityScores(strength: str, dexterity: dex, constitution: con, intelligence: int, wisdom: wis, charisma: cha)
                     let allegiance: Allegiance = kind == .monster ? .enemy : .neutral
+
+                    var movements: [MovementMode] = []
+                    if walkSpeed > 0 {
+                        movements.append(MovementMode(type: .walk, distance: walkSpeed))
+                    }
+                    if flySpeed > 0 {
+                        movements.append(MovementMode(type: .fly, distance: flySpeed))
+                    }
+                    if swimSpeed > 0 {
+                        movements.append(MovementMode(type: .swim, distance: swimSpeed))
+                    }
+
                     let combatant = Combatant(
                         name: name, kind: kind, allegiance: allegiance,
                         ac: ac, maxHP: maxHP, dexModifier: dexMod,
                         abilityScores: scores, attacks: attacks,
-                        movement: movement, level: level
+                        movements: movements, level: level,
+                        alignment: alignment, isDarkAdapted: isDarkAdapted
                     )
                     let tagList = tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
                     let template = CombatantTemplate(name: name, kind: kind, combatant: combatant, tags: tagList)

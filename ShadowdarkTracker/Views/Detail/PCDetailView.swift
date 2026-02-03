@@ -14,6 +14,7 @@ struct PCDetailView: View {
     @State private var armorPreventsStealth: Bool = false
     @State private var armorPreventsSwimming: Bool = false
     @State private var hasShield: Bool = false
+    @State private var initiative: Int = 0
     @State private var damageAmount: Int = 0
     @State private var healAmount: Int = 0
 
@@ -86,6 +87,15 @@ struct PCDetailView: View {
                             .frame(width: 56)
                             .onChange(of: dexMod) { _, _ in save() }
                     }
+                    LabeledContent("Initiative") {
+                        TextField("Init", value: $initiative, format: .number)
+                            .textFieldStyle(.roundedBorder)
+                            .font(AppFont.body)
+                            .frame(width: 56)
+                            .onChange(of: initiative) { _, newVal in
+                                manager.setInitiative(for: combatant.id, value: newVal)
+                            }
+                    }
                 }
                 .font(AppFont.label)
 
@@ -98,6 +108,34 @@ struct PCDetailView: View {
                         .onChange(of: hasShield) { _, _ in save() }
                 }
                 .toggleStyle(.checkbox)
+                .font(AppFont.label)
+
+                // Luck Token
+                HStack(spacing: 12) {
+                    if combatant.hasLuckToken {
+                        HStack(spacing: 4) {
+                            Image(systemName: "star.circle.fill")
+                                .foregroundStyle(.yellow)
+                            Text("Luck Token")
+                                .font(AppFont.labelBold)
+                        }
+                        Button("Use") {
+                            manager.useLuckToken(on: combatant.id)
+                        }
+                        .controlSize(.small)
+                        .tint(.yellow)
+                    } else {
+                        Button {
+                            manager.awardLuckToken(to: combatant.id)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "star.circle")
+                                Text("Award Luck Token")
+                            }
+                        }
+                        .controlSize(.small)
+                    }
+                }
                 .font(AppFont.label)
 
                 Divider()
@@ -153,6 +191,7 @@ struct PCDetailView: View {
         armorPreventsStealth = combatant.armorPreventsStealth
         armorPreventsSwimming = combatant.armorPreventsSwimming
         hasShield = combatant.hasShield
+        initiative = combatant.initiative ?? 0
     }
 
     private func save() {

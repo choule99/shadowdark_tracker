@@ -14,6 +14,24 @@ final class EncounterManager {
         encounter.sortedByInitiative
     }
 
+    var totalPCLevels: Int {
+        encounter.combatants
+            .filter { $0.kind == .pc }
+            .compactMap { $0.level }
+            .reduce(0, +)
+    }
+
+    var totalEnemyLevels: Int {
+        encounter.combatants
+            .filter { $0.allegiance == .enemy }
+            .compactMap { $0.level }
+            .reduce(0, +)
+    }
+
+    var encounterDifficulty: EncounterDifficulty {
+        EncounterDifficulty.calculate(pcLevels: totalPCLevels, enemyLevels: totalEnemyLevels)
+    }
+
     // MARK: - Combat Log
 
     private func log(_ description: String, event: CombatLogEvent, combatantName: String = "", diceValues: [Int] = [], modifier: Int = 0, total: Int = 0, mode: RollMode = .normal) {
@@ -77,8 +95,8 @@ final class EncounterManager {
 
     // MARK: - Initiative
 
-    func rollInitiativeForAll() {
-        for i in encounter.combatants.indices {
+    func rollInitiativeForNPCs() {
+        for i in encounter.combatants.indices where encounter.combatants[i].kind != .pc {
             let result = DiceRoller.rollInitiative(dexModifier: encounter.combatants[i].dexModifier)
             encounter.combatants[i].initiative = result.total
 
@@ -91,6 +109,16 @@ final class EncounterManager {
                 total: result.total
             )
         }
+        encounter.modifiedAt = Date()
+    }
+
+    func setInitiative(for combatantID: UUID, value: Int) {
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        encounter.combatants[idx].initiative = value
+        encounter.modifiedAt = Date()
+    }
+
+    func startCombat() {
         encounter.currentRound = 1
         let sorted = encounter.sortedByInitiative
         encounter.activeCombatantID = sorted.first?.id
@@ -215,6 +243,150 @@ final class EncounterManager {
             log("\(name): \(condition.label) applied",
                 event: .conditionAdded(condition),
                 combatantName: name)
+        }
+        encounter.modifiedAt = Date()
+    }
+
+    // MARK: - Luck Token
+
+    func awardLuckToken(to combatantID: UUID) {
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        let name = encounter.combatants[idx].name
+        encounter.combatants[idx].hasLuckToken = true
+        log("\(name) awarded a Luck Token", event: .luckTokenAwarded, combatantName: name)
+        encounter.modifiedAt = Date()
+    }
+
+    func useLuckToken(on combatantID: UUID) {
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard encounter.combatants[idx].hasLuckToken else { return }
+        let name = encounter.combatants[idx].name
+        encounter.combatants[idx].hasLuckToken = false
+        log("\(name) used their Luck Token for a re-roll", event: .luckTokenUsed, combatantName: name)
+        encounter.modifiedAt = Date()
+    }
+
+    // MARK: - Light Mishap
+
+    func rollLightMishap() {
+        let result = LightMishap.roll()
+        let mishap = result.mishap
+        let desc = "Light Mishap (d6: \(result.value)) — \(mishap.title): \(mishap.description)"
+        log(desc, event: .lightMishap(mishap), diceValues: [result.value], total: result.value)
+    }
+
+    // MARK: - Spell Effects
+
+    func rollSpellEffect(_ effect: SpellEffect, spellName: String, combatantName: String, isCritical: Bool) {
+        let effectiveDice = isCritical
+            ? DiceExpression(count: effect.dice.count * 2, sides: effect.dice.sides, modifier: effect.dice.modifier)
+            : effect.dice
+
+        let result = DiceRoller.roll(effectiveDice)
+
+        var desc = "\(spellName) - \(effect.name)"
+        if isCritical { desc = "[CRIT] " + desc }
+        desc += ": \(effectiveDice.description) = \(result.values) → \(result.total)"
+        desc += " (\(effect.trigger.label))"
+
+        log(desc,
+            event: .spellEffect(name: effect.name, total: result.total, isCritical: isCritical),
+            combatantName: combatantName,
+            diceValues: result.values,
+            total: result.total)
+    }
+
+    // MARK: - Special Abilities
+
+    func useSpecialAbility(_ abilityID: UUID, on combatantID: UUID) {
+        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
+              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID })
+        else { return }
+
+        var ability = encounter.combatants[cIdx].specialAbilities[aIdx]
+        guard ability.canUse else { return }
+
+        let name = encounter.combatants[cIdx].name
+
+        // Decrement uses if limited
+        if ability.usesRemaining != nil {
+            ability.usesRemaining! -= 1
+        }
+
+        // If recharge ability, mark as unavailable after use
+        if ability.hasRecharge {
+            ability.isAvailable = false
+        }
+
+        encounter.combatants[cIdx].specialAbilities[aIdx] = ability
+
+        var desc = "\(ability.name)"
+        if let check = ability.abilityCheck {
+            desc += " (\(check.label))"
+        }
+        log(desc, event: .abilityUsed(name: ability.name), combatantName: name)
+        encounter.modifiedAt = Date()
+    }
+
+    func rollSpecialAbilityDice(_ abilityID: UUID, on combatantID: UUID, isCritical: Bool) {
+        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
+              let ability = encounter.combatants[cIdx].specialAbilities.first(where: { $0.id == abilityID }),
+              let dice = ability.dice
+        else { return }
+
+        let name = encounter.combatants[cIdx].name
+        let effectiveDice = isCritical
+            ? DiceExpression(count: dice.count * 2, sides: dice.sides, modifier: dice.modifier)
+            : dice
+
+        let result = DiceRoller.roll(effectiveDice)
+
+        var desc = "\(ability.name)"
+        if isCritical { desc = "[CRIT] " + desc }
+        desc += ": \(effectiveDice.description) = \(result.values) → \(result.total)"
+
+        log(desc,
+            event: .abilityRoll(name: ability.name, total: result.total, isCritical: isCritical),
+            combatantName: name,
+            diceValues: result.values,
+            total: result.total)
+    }
+
+    func rollRecharge(_ abilityID: UUID, on combatantID: UUID) {
+        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
+              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID })
+        else { return }
+
+        var ability = encounter.combatants[cIdx].specialAbilities[aIdx]
+        guard let rechargeMin = ability.rechargeOn, !ability.isAvailable else { return }
+
+        let name = encounter.combatants[cIdx].name
+        let roll = Int.random(in: 1...6)
+        let success = roll >= rechargeMin
+
+        if success {
+            ability.isAvailable = true
+            encounter.combatants[cIdx].specialAbilities[aIdx] = ability
+        }
+
+        let rangeLabel = rechargeMin == 6 ? "6" : "\(rechargeMin)-6"
+        let desc = "\(ability.name) recharge \(rangeLabel) (d6: \(roll)) — \(success ? "Recharged!" : "Not yet")"
+        log(desc,
+            event: .abilityRecharge(name: ability.name, success: success),
+            combatantName: name,
+            diceValues: [roll],
+            total: roll)
+        encounter.modifiedAt = Date()
+    }
+
+    func resetDailyAbilities(for combatantID: UUID) {
+        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+
+        for aIdx in encounter.combatants[cIdx].specialAbilities.indices {
+            if let max = encounter.combatants[cIdx].specialAbilities[aIdx].maxUsesPerDay {
+                encounter.combatants[cIdx].specialAbilities[aIdx].usesRemaining = max
+            }
+            encounter.combatants[cIdx].specialAbilities[aIdx].isAvailable = true
         }
         encounter.modifiedAt = Date()
     }

@@ -24,13 +24,43 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                if manager.totalPCLevels > 0 || manager.totalEnemyLevels > 0 {
+                    HStack(spacing: 4) {
+                        Text("PCs \(manager.totalPCLevels)")
+                            .font(AppFont.small)
+                            .foregroundStyle(.secondary)
+                        Text("vs")
+                            .font(AppFont.small)
+                            .foregroundStyle(.tertiary)
+                        Text("Enemies \(manager.totalEnemyLevels)")
+                            .font(AppFont.small)
+                            .foregroundStyle(.secondary)
+                        Text(manager.encounterDifficulty.label)
+                            .font(AppFont.labelBold)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(manager.encounterDifficulty.color.opacity(0.2))
+                            .foregroundStyle(manager.encounterDifficulty.color)
+                            .clipShape(Capsule())
+                    }
+                }
+            }
+
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
-                    manager.rollInitiativeForAll()
+                    manager.rollInitiativeForNPCs()
                 } label: {
-                    Label("Roll Initiative", systemImage: "dice")
+                    Label("Roll NPC Initiative", systemImage: "dice")
                 }
-                .disabled(manager.encounter.combatants.isEmpty)
+                .disabled(manager.encounter.combatants.filter { $0.kind != .pc }.isEmpty)
+
+                Button {
+                    manager.startCombat()
+                } label: {
+                    Label("Start Combat", systemImage: "flag.checkered")
+                }
+                .disabled(manager.encounter.combatants.isEmpty || manager.encounter.currentRound > 0)
 
                 Button {
                     manager.nextTurn()

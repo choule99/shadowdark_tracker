@@ -46,9 +46,11 @@ struct Combatant: Codable, Identifiable, Equatable, Sendable {
     var armorPreventsStealth: Bool
     var armorPreventsSwimming: Bool
     var hasShield: Bool
-    var movement: String?
+    var movements: [MovementMode]
     var level: Int?
-    var alignment: String?
+    var alignment: Alignment?
+    var isDarkAdapted: Bool
+    var hasLuckToken: Bool
 
     var isAlive: Bool { currentHP > 0 }
 
@@ -71,9 +73,11 @@ struct Combatant: Codable, Identifiable, Equatable, Sendable {
         armorPreventsStealth: Bool = false,
         armorPreventsSwimming: Bool = false,
         hasShield: Bool = false,
-        movement: String? = nil,
+        movements: [MovementMode] = [],
         level: Int? = nil,
-        alignment: String? = nil
+        alignment: Alignment? = nil,
+        isDarkAdapted: Bool = false,
+        hasLuckToken: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -93,16 +97,18 @@ struct Combatant: Codable, Identifiable, Equatable, Sendable {
         self.armorPreventsStealth = armorPreventsStealth
         self.armorPreventsSwimming = armorPreventsSwimming
         self.hasShield = hasShield
-        self.movement = movement
-        self.level = level
+        self.movements = movements
+        self.level = level.map { max(1, min(10, $0)) }
         self.alignment = alignment
+        self.isDarkAdapted = isDarkAdapted
+        self.hasLuckToken = hasLuckToken
     }
 
     static func newPC(name: String, ac: Int = 10, maxHP: Int = 1, dexModifier: Int = 0) -> Combatant {
         Combatant(name: name, kind: .pc, allegiance: .ally, ac: ac, maxHP: maxHP, dexModifier: dexModifier)
     }
 
-    static func newMonster(name: String, ac: Int = 10, maxHP: Int = 1, dexModifier: Int = 0) -> Combatant {
-        Combatant(name: name, kind: .monster, allegiance: .enemy, ac: ac, maxHP: maxHP, dexModifier: dexModifier)
+    static func newMonster(name: String, ac: Int = 10, maxHP: Int = 1, dexModifier: Int = 0, level: Int = 1) -> Combatant {
+        Combatant(name: name, kind: .monster, allegiance: .enemy, ac: ac, maxHP: maxHP, dexModifier: dexModifier, level: level)
     }
 }

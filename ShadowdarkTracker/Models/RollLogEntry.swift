@@ -32,6 +32,21 @@ enum CombatLogEvent: Codable, Equatable, Sendable {
     // Encounter management
     case combatantAdded
     case combatantRemoved
+
+    // Luck tokens
+    case luckTokenAwarded
+    case luckTokenUsed
+
+    // Mishaps
+    case lightMishap(LightMishap)
+
+    // Spell effects
+    case spellEffect(name: String, total: Int, isCritical: Bool)
+
+    // Special abilities
+    case abilityUsed(name: String)
+    case abilityRoll(name: String, total: Int, isCritical: Bool)
+    case abilityRecharge(name: String, success: Bool)
 }
 
 struct CombatLogEntry: Codable, Identifiable, Equatable, Sendable {
