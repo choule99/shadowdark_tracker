@@ -27,13 +27,13 @@ struct ContentView: View {
             ToolbarItemGroup(placement: .navigation) {
                 if manager.totalPCLevels > 0 || manager.totalEnemyLevels > 0 {
                     HStack(spacing: 4) {
-                        Text("PCs \(manager.totalPCLevels)")
+                        Text("PC Lvl \(manager.totalPCLevels)")
                             .font(AppFont.small)
                             .foregroundStyle(.secondary)
                         Text("vs")
                             .font(AppFont.small)
                             .foregroundStyle(.tertiary)
-                        Text("Enemies \(manager.totalEnemyLevels)")
+                        Text("Enemy Lvl \(manager.totalEnemyLevels)")
                             .font(AppFont.small)
                             .foregroundStyle(.secondary)
                         Text(manager.encounterDifficulty.label)
@@ -44,6 +44,7 @@ struct ContentView: View {
                             .foregroundStyle(manager.encounterDifficulty.color)
                             .clipShape(Capsule())
                     }
+                    .fixedSize()
                 }
             }
 
@@ -90,8 +91,13 @@ struct ContentView: View {
                     Label("Save", systemImage: "square.and.arrow.down")
                 }
 
-                Button {
-                    manager.loadEncounter()
+                Menu {
+                    Button("Load Encounter...") {
+                        manager.loadEncounter()
+                    }
+                    Button("Import Encounters...") {
+                        manager.importEncounters()
+                    }
                 } label: {
                     Label("Load", systemImage: "square.and.arrow.up")
                 }

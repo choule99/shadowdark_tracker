@@ -48,6 +48,33 @@ final class EncounterManager {
         encounter.rollLog.insert(entry, at: 0)
     }
 
+    // MARK: - Naming
+
+    /// Returns the highest existing number for a base name in the encounter.
+    /// "Skeleton" counts as 1, "Skeleton 3" counts as 3. Returns 0 if none found.
+    func nextNumber(for baseName: String) -> Int {
+        var maxNum = 0
+        for combatant in encounter.combatants {
+            if combatant.name == baseName {
+                maxNum = max(maxNum, 1)
+            } else if combatant.name.hasPrefix(baseName + " "),
+                      let num = Int(combatant.name.dropFirst(baseName.count + 1)) {
+                maxNum = max(maxNum, num)
+            }
+        }
+        return maxNum
+    }
+
+    /// Generates names for `count` new combatants, continuing numbering from existing ones.
+    func namesForAdding(baseName: String, count: Int) -> [String] {
+        let existing = nextNumber(for: baseName)
+        if count == 1 && existing == 0 {
+            return [baseName]
+        }
+        let start = existing + 1
+        return (start..<(start + count)).map { "\(baseName) \($0)" }
+    }
+
     // MARK: - Combatant Management
 
     func addCombatant(_ combatant: Combatant) {
@@ -91,6 +118,25 @@ final class EncounterManager {
 
     func addFromTemplate(_ template: CombatantTemplate) {
         addCombatant(template.instantiate())
+    }
+
+    // MARK: - Ability Checks
+
+    func rollAbilityCheck(combatantID: UUID, abilityName: String, modifier: Int, mode: RollMode = .normal) {
+        guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else { return }
+
+        let result = DiceRoller.rollD20(modifier: modifier, mode: mode)
+        var desc = "\(abilityName) check: d20\(result.values) + (\(modifier)) = \(result.total)"
+        if mode == .advantage { desc = "[ADV] " + desc }
+        if mode == .disadvantage { desc = "[DIS] " + desc }
+
+        log(desc,
+            event: .abilityCheck(ability: abilityName, total: result.total),
+            combatantName: combatant.name,
+            diceValues: result.values,
+            modifier: modifier,
+            total: result.total,
+            mode: mode)
     }
 
     // MARK: - Initiative
@@ -169,7 +215,7 @@ final class EncounterManager {
 
     // MARK: - Combat Actions
 
-    func rollAttack(combatantID: UUID, attack: Attack, targetAC: Int, mode: RollMode = .normal) {
+    func rollAttack(combatantID: UUID, attack: Attack, mode: RollMode = .normal) {
         guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else { return }
 
         let d20 = DiceRoller.rollD20(modifier: attack.attackBonus, mode: mode)
@@ -185,24 +231,32 @@ final class EncounterManager {
             let dmg2 = DiceRoller.roll(attack.damage)
             let critDmg = dmg1.total + dmg2.total
             event = .criticalHit(damageTotal: critDmg)
-            desc += " — CRITICAL HIT! \(critDmg) damage"
+            desc += " — CRITICAL HIT!"
+            let dmgDesc1 = Self.formatDamage(attack.damage, values: dmg1.values, total: dmg1.total)
+            let dmgDesc2 = Self.formatDamage(attack.damage, values: dmg2.values, total: dmg2.total)
+            desc += "\n\(attack.damage.description) x2: (\(dmgDesc1)) + (\(dmgDesc2)) = \(critDmg) damage"
         } else if d20.isNat1 {
             event = .criticalMiss
             desc += " — FUMBLE!"
-        } else if total >= targetAC {
+        } else {
             let dmg = DiceRoller.roll(attack.damage)
             event = .attackHit(damageTotal: dmg.total)
-            desc += " — Hit vs AC \(targetAC), \(dmg.total) damage"
-        } else {
-            event = .attackMiss
-            desc += " — Miss vs AC \(targetAC)"
+            desc += "\n\(attack.damage.description): \(Self.formatDamage(attack.damage, values: dmg.values, total: dmg.total)) = \(dmg.total) damage"
         }
 
         log(desc, event: event, combatantName: combatant.name, diceValues: d20.values, modifier: attack.attackBonus, total: total, mode: mode)
         encounter.modifiedAt = Date()
     }
 
+    private static func formatDamage(_ expr: DiceExpression, values: [Int], total: Int) -> String {
+        var s = "\(values)"
+        if expr.modifier > 0 { s += " + \(expr.modifier)" }
+        if expr.modifier < 0 { s += " - \(-expr.modifier)" }
+        return s
+    }
+
     func applyDamage(to combatantID: UUID, amount: Int) {
+        guard amount > 0 else { return }
         guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].currentHP = max(0, encounter.combatants[idx].currentHP - amount)
@@ -219,6 +273,7 @@ final class EncounterManager {
     }
 
     func applyHealing(to combatantID: UUID, amount: Int) {
+        guard amount > 0 else { return }
         guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].currentHP = min(encounter.combatants[idx].maxHP, encounter.combatants[idx].currentHP + amount)
@@ -402,6 +457,10 @@ final class EncounterManager {
             encounter = loaded
             selectedCombatantID = encounter.activeCombatantID ?? encounter.combatants.first?.id
         }
+    }
+
+    @MainActor func importEncounters() -> Int {
+        (try? FileService.importEncounters()) ?? 0
     }
 
     func newEncounter() {

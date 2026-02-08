@@ -28,6 +28,11 @@ struct RollLogView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(manager.encounter.rollLog) { entry in
                             CombatLogEntryView(entry: entry)
+                                .contextMenu {
+                                    Button("Delete Entry", role: .destructive) {
+                                        manager.encounter.rollLog.removeAll { $0.id == entry.id }
+                                    }
+                                }
                             Divider().padding(.leading, 28)
                         }
                     }

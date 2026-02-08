@@ -5,8 +5,6 @@ struct AttackActionView: View {
     let combatantID: UUID
     @Environment(EncounterManager.self) private var manager
 
-    @State private var targetAC: Int = 10
-
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading) {
@@ -19,29 +17,20 @@ struct AttackActionView: View {
 
             Spacer()
 
-            HStack(spacing: 4) {
-                Text("AC")
-                    .font(AppFont.label)
-                TextField("AC", value: $targetAC, format: .number)
-                    .textFieldStyle(.roundedBorder)
-                    .font(AppFont.body)
-                    .frame(width: 50)
-            }
-
             Button("Adv") {
-                manager.rollAttack(combatantID: combatantID, attack: attack, targetAC: targetAC, mode: .advantage)
+                manager.rollAttack(combatantID: combatantID, attack: attack, mode: .advantage)
             }
             .controlSize(.regular)
             .tint(.green)
 
             Button("Roll") {
-                manager.rollAttack(combatantID: combatantID, attack: attack, targetAC: targetAC, mode: .normal)
+                manager.rollAttack(combatantID: combatantID, attack: attack, mode: .normal)
             }
             .controlSize(.regular)
             .buttonStyle(.borderedProminent)
 
             Button("Dis") {
-                manager.rollAttack(combatantID: combatantID, attack: attack, targetAC: targetAC, mode: .disadvantage)
+                manager.rollAttack(combatantID: combatantID, attack: attack, mode: .disadvantage)
             }
             .controlSize(.regular)
             .tint(.red)

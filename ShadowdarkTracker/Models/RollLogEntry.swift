@@ -47,6 +47,7 @@ enum CombatLogEvent: Codable, Equatable, Sendable {
     case abilityUsed(name: String)
     case abilityRoll(name: String, total: Int, isCritical: Bool)
     case abilityRecharge(name: String, success: Bool)
+    case abilityCheck(ability: String, total: Int)
 }
 
 struct CombatLogEntry: Codable, Identifiable, Equatable, Sendable {

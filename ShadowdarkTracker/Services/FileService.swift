@@ -59,6 +59,28 @@ enum FileService {
         return try decoder.decode(Encounter.self, from: data)
     }
 
+    @MainActor static func importEncounters() throws -> Int {
+        let panel = NSOpenPanel()
+        panel.title = "Import Encounters"
+        panel.allowsMultipleSelection = true
+        panel.message = "Select one or more .sdenc files to import"
+
+        guard panel.runModal() == .OK else { return 0 }
+
+        ensureDirectories()
+        let fm = FileManager.default
+        var count = 0
+        for url in panel.urls {
+            let dest = encountersDirectory.appendingPathComponent(url.lastPathComponent)
+            if fm.fileExists(atPath: dest.path) {
+                try? fm.removeItem(at: dest)
+            }
+            try fm.copyItem(at: url, to: dest)
+            count += 1
+        }
+        return count
+    }
+
     // MARK: - Generic
 
     static func encode<T: Encodable>(_ value: T) throws -> Data {

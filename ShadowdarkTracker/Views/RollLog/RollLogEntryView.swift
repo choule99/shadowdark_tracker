@@ -28,6 +28,7 @@ struct CombatLogEntryView: View {
         case .abilityUsed: "sparkles"
         case .abilityRoll: "sparkles"
         case .abilityRecharge: "arrow.clockwise"
+        case .abilityCheck: "dice"
         }
     }
 
@@ -56,6 +57,7 @@ struct CombatLogEntryView: View {
         case .abilityUsed: .cyan
         case .abilityRoll(_, _, let isCritical): isCritical ? .yellow : .cyan
         case .abilityRecharge(_, let success): success ? .green : .secondary
+        case .abilityCheck: .blue
         }
     }
 
@@ -73,10 +75,10 @@ struct CombatLogEntryView: View {
         } else if case .turnStart = entry.event {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(AppFont.small)
+                    .font(AppFont.label)
                     .foregroundStyle(color)
                 Text(entry.description)
-                    .font(AppFont.labelBold)
+                    .font(AppFont.bodyBold)
                     .foregroundStyle(.primary)
             }
             .padding(.horizontal, 8)
@@ -84,25 +86,25 @@ struct CombatLogEntryView: View {
         } else {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: icon)
-                    .font(AppFont.label)
+                    .font(AppFont.body)
                     .foregroundStyle(color)
-                    .frame(width: 16)
+                    .frame(width: 20)
 
                 VStack(alignment: .leading, spacing: 2) {
                     if !entry.combatantName.isEmpty {
                         HStack {
                             Text(entry.combatantName)
-                                .font(AppFont.labelBold)
+                                .font(AppFont.bodyBold)
                             Spacer()
                             if entry.round > 0 {
                                 Text("R\(entry.round)")
-                                    .font(AppFont.small)
+                                    .font(AppFont.label)
                                     .foregroundStyle(.tertiary)
                             }
                         }
                     }
                     Text(entry.description)
-                        .font(AppFont.label)
+                        .font(AppFont.body)
                         .foregroundStyle(color)
                 }
             }

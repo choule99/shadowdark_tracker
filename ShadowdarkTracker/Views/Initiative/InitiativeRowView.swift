@@ -4,12 +4,29 @@ struct InitiativeRowView: View {
     let combatant: Combatant
     let isActive: Bool
     let isSelected: Bool
+    let isEditingInitiative: Bool
+    @Binding var editText: String
+    var onInitiativeChange: ((Int) -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(combatant.initiative.map { String($0) } ?? "--")
-                .font(AppFont.monoBold)
-                .frame(width: 34)
+            if isEditingInitiative {
+                TextField("--", text: $editText)
+                    .font(AppFont.monoBold)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 50)
+                    .multilineTextAlignment(.center)
+                    .onSubmit {
+                        if let value = Int(editText) {
+                            onInitiativeChange?(value)
+                        }
+                    }
+            } else {
+                Text(combatant.initiative.map { String($0) } ?? "--")
+                    .font(AppFont.monoBold)
+                    .frame(width: 34)
+                    .foregroundStyle(combatant.initiative == nil ? .tertiary : .primary)
+            }
 
             Circle()
                 .fill(combatant.allegiance.color)

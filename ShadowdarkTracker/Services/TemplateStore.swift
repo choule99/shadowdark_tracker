@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 
 @Observable
 final class TemplateStore {
@@ -34,6 +35,24 @@ final class TemplateStore {
         let data = try FileService.encode(template)
         try data.write(to: url)
         loadAll()
+    }
+
+    @MainActor func importTemplates() -> Int {
+        let panel = NSOpenPanel()
+        panel.title = "Import Templates"
+        panel.allowsMultipleSelection = true
+        panel.message = "Select one or more .sdtemplate files to import"
+
+        guard panel.runModal() == .OK else { return 0 }
+
+        var count = 0
+        for url in panel.urls {
+            guard let data = try? Data(contentsOf: url),
+                  let template = try? FileService.decode(CombatantTemplate.self, from: data) else { continue }
+            try? save(template)
+            count += 1
+        }
+        return count
     }
 
     func delete(_ template: CombatantTemplate) {

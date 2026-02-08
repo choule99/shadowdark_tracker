@@ -4,8 +4,8 @@ struct MonsterDetailView: View {
     @Environment(EncounterManager.self) private var manager
     let combatant: Combatant
 
-    @State private var damageAmount: Int = 0
-    @State private var healAmount: Int = 0
+    @State private var hpAmount: Int = 0
+    @State private var showConditions = false
 
     var body: some View {
         ScrollView {
@@ -50,7 +50,7 @@ struct MonsterDetailView: View {
                 HPBar(current: combatant.currentHP, max: combatant.maxHP)
 
                 // Stats row
-                HStack(spacing: 20) {
+                FlowLayout(spacing: 20) {
                     StatBlock(label: "AC", value: "\(combatant.ac)")
                     StatBlock(label: "HP", value: "\(combatant.currentHP)/\(combatant.maxHP)")
                     ForEach(combatant.movements) { movement in
@@ -58,20 +58,46 @@ struct MonsterDetailView: View {
                     }
                 }
 
+                // Conditions
+                FlowLayout(spacing: 6) {
+                    Button {
+                        showConditions.toggle()
+                    } label: {
+                        Image(systemName: "plus.circle")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Add/remove conditions")
+                    .popover(isPresented: $showConditions) {
+                        ConditionToggles(combatantID: combatant.id, conditions: combatant.conditions)
+                            .padding()
+                            .frame(width: 320)
+                    }
+
+                    ForEach(combatant.conditions.sorted(), id: \.self) { condition in
+                        Text(condition.label)
+                            .font(AppFont.small)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.orange.opacity(0.3))
+                            .clipShape(Capsule())
+                    }
+                }
+
                 // Ability scores
                 if let scores = combatant.abilityScores {
-                    HStack(spacing: 12) {
-                        AbilityView(name: "STR", score: scores.strength)
-                        AbilityView(name: "DEX", score: scores.dexterity)
-                        AbilityView(name: "CON", score: scores.constitution)
-                        AbilityView(name: "INT", score: scores.intelligence)
-                        AbilityView(name: "WIS", score: scores.wisdom)
-                        AbilityView(name: "CHA", score: scores.charisma)
+                    FlowLayout(spacing: 12) {
+                        AbilityView(name: "STR", score: scores.strength, combatantID: combatant.id)
+                        AbilityView(name: "DEX", score: scores.dexterity, combatantID: combatant.id)
+                        AbilityView(name: "CON", score: scores.constitution, combatantID: combatant.id)
+                        AbilityView(name: "INT", score: scores.intelligence, combatantID: combatant.id)
+                        AbilityView(name: "WIS", score: scores.wisdom, combatantID: combatant.id)
+                        AbilityView(name: "CHA", score: scores.charisma, combatantID: combatant.id)
                     }
                 }
 
                 // Luck Token
-                HStack(spacing: 12) {
+                FlowLayout(spacing: 12) {
                     if combatant.hasLuckToken {
                         HStack(spacing: 4) {
                             Image(systemName: "star.circle.fill")
@@ -100,29 +126,46 @@ struct MonsterDetailView: View {
 
                 // Damage/Heal
                 HStack(spacing: 8) {
-                    TextField("Dmg", value: $damageAmount, format: .number)
+                    TextField("HP", value: $hpAmount, format: .number)
                         .textFieldStyle(.roundedBorder)
                         .font(AppFont.body)
                         .frame(width: 56)
+                    
                     Button("Damage") {
-                        manager.applyDamage(to: combatant.id, amount: damageAmount)
-                        damageAmount = 0
+                        manager.applyDamage(to: combatant.id, amount: hpAmount)
+                        hpAmount = 0
                     }
-                    .controlSize(.regular)
+                    .font(AppFont.body)
+                    .controlSize(.large)
                     .tint(.red)
 
+                    Button("Heal") {
+                        manager.applyHealing(to: combatant.id, amount: hpAmount)
+                        hpAmount = 0
+                    }
+                    .controlSize(.large)
+                    .tint(.green)
                     Spacer()
 
-                    TextField("Heal", value: $healAmount, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .font(AppFont.body)
-                        .frame(width: 56)
-                    Button("Heal") {
-                        manager.applyHealing(to: combatant.id, amount: healAmount)
-                        healAmount = 0
+                    Button {
+                        manager.applyHealing(to: combatant.id, amount: combatant.maxHP - combatant.currentHP)
+                    } label: {
+                        Image(systemName: "heart.fill")
                     }
-                    .controlSize(.regular)
+                    .controlSize(.large)
                     .tint(.green)
+                    .font(AppFont.body)
+                    .help("Full heal")
+
+                    Button {
+                        manager.applyDamage(to: combatant.id, amount: combatant.currentHP)
+                    } label: {
+                        Text("☠️")
+                    }
+                    .controlSize(.large)
+                    .tint(.red)
+                    .font(AppFont.body)
+                    .help("Kill — set HP to 0")
                 }
 
                 Divider()
@@ -154,11 +197,6 @@ struct MonsterDetailView: View {
                     }
                 }
 
-                Divider()
-
-                Text("Conditions")
-                    .font(AppFont.heading)
-                ConditionToggles(combatantID: combatant.id, conditions: combatant.conditions)
             }
             .padding()
         }
@@ -188,19 +226,37 @@ private struct StatBlock: View {
 }
 
 private struct AbilityView: View {
+    @Environment(EncounterManager.self) private var manager
     let name: String
     let score: Int
+    let combatantID: UUID
+
+    private var mod: Int { AbilityScores.modifier(for: score) }
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(name).font(AppFont.small).foregroundStyle(.secondary)
-            Text("\(score)").font(AppFont.mono)
-            let mod = AbilityScores.modifier(for: score)
-            Text(mod >= 0 ? "+\(mod)" : "\(mod)")
-                .font(AppFont.monoSmall)
-                .foregroundStyle(mod >= 0 ? .green : .red)
+        Menu {
+            Button("Roll \(name) Check") {
+                manager.rollAbilityCheck(combatantID: combatantID, abilityName: name, modifier: mod, mode: .normal)
+            }
+            Divider()
+            Button("Advantage") {
+                manager.rollAbilityCheck(combatantID: combatantID, abilityName: name, modifier: mod, mode: .advantage)
+            }
+            Button("Disadvantage") {
+                manager.rollAbilityCheck(combatantID: combatantID, abilityName: name, modifier: mod, mode: .disadvantage)
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Text(name).font(AppFont.small).foregroundStyle(.secondary)
+                Text("\(score)").font(AppFont.mono)
+                Text(mod >= 0 ? "+\(mod)" : "\(mod)")
+                    .font(AppFont.monoSmall)
+                    .foregroundStyle(mod >= 0 ? .green : .red)
+            }
+            .frame(minWidth: 44)
         }
-        .frame(minWidth: 44)
+        .buttonStyle(.plain)
+        .help("Click to roll \(name) check")
     }
 }
 
@@ -259,6 +315,7 @@ private struct SpellRowView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(6)
         .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.5)))
     }
@@ -362,10 +419,9 @@ private struct SpecialAbilityRowView: View {
                         }
                     } label: {
                         HStack(spacing: 4) {
-                            Image(systemName: "dice")
-                            Text(dice.description)
+                            Text("🎲").font(.body)
+                            Text(dice.description).font(AppFont.mono)
                         }
-                        .font(AppFont.mono)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(.purple.opacity(0.2))
@@ -390,6 +446,7 @@ private struct SpecialAbilityRowView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(6)
         .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.5)))
     }

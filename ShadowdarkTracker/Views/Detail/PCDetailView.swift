@@ -15,8 +15,7 @@ struct PCDetailView: View {
     @State private var armorPreventsSwimming: Bool = false
     @State private var hasShield: Bool = false
     @State private var initiative: Int = 0
-    @State private var damageAmount: Int = 0
-    @State private var healAmount: Int = 0
+    @State private var hpAmount: Int = 0
 
     var body: some View {
         ScrollView {
@@ -141,28 +140,21 @@ struct PCDetailView: View {
                 Divider()
 
                 HStack(spacing: 8) {
-                    TextField("Dmg", value: $damageAmount, format: .number)
+                    TextField("HP", value: $hpAmount, format: .number)
                         .textFieldStyle(.roundedBorder)
                         .font(AppFont.body)
                         .frame(width: 56)
-                    Button("Apply Damage") {
-                        manager.applyDamage(to: combatant.id, amount: damageAmount)
-                        currentHP = max(0, currentHP - damageAmount)
-                        damageAmount = 0
+                    Button("Damage") {
+                        manager.applyDamage(to: combatant.id, amount: hpAmount)
+                        currentHP = max(0, currentHP - hpAmount)
+                        hpAmount = 0
                     }
                     .controlSize(.regular)
                     .tint(.red)
-
-                    Spacer()
-
-                    TextField("Heal", value: $healAmount, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .font(AppFont.body)
-                        .frame(width: 56)
                     Button("Heal") {
-                        manager.applyHealing(to: combatant.id, amount: healAmount)
-                        currentHP = min(maxHP, currentHP + healAmount)
-                        healAmount = 0
+                        manager.applyHealing(to: combatant.id, amount: hpAmount)
+                        currentHP = min(maxHP, currentHP + hpAmount)
+                        hpAmount = 0
                     }
                     .controlSize(.regular)
                     .tint(.green)
