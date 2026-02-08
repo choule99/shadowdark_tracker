@@ -25,6 +25,15 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
+                @Bindable var mgr = manager
+                TextField("Encounter Name", text: $mgr.encounter.name)
+                    .textFieldStyle(.plain)
+                    .font(AppFont.heading)
+                    .fixedSize()
+                    .frame(maxWidth: 300, alignment: .leading)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+
                 if manager.totalPCLevels > 0 || manager.totalEnemyLevels > 0 {
                     HStack(spacing: 4) {
                         Text("PC Lvl \(manager.totalPCLevels)")
@@ -49,29 +58,6 @@ struct ContentView: View {
             }
 
             ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    manager.rollInitiativeForNPCs()
-                } label: {
-                    Label("Roll NPC Initiative", systemImage: "dice")
-                }
-                .disabled(manager.encounter.combatants.filter { $0.kind != .pc }.isEmpty)
-
-                Button {
-                    manager.startCombat()
-                } label: {
-                    Label("Start Combat", systemImage: "flag.checkered")
-                }
-                .disabled(manager.encounter.combatants.isEmpty || manager.encounter.currentRound > 0)
-
-                Button {
-                    manager.nextTurn()
-                } label: {
-                    Label("Next Turn", systemImage: "forward")
-                }
-                .disabled(manager.encounter.currentRound == 0)
-
-                Divider()
-
                 Menu {
                     Button("Add PC") { showAddPC = true }
                     Button("Add Monster") { showAddMonster = true }
@@ -82,8 +68,6 @@ struct ContentView: View {
                 } label: {
                     Label("Add", systemImage: "plus")
                 }
-
-                Divider()
 
                 Button {
                     manager.saveEncounter()
@@ -109,7 +93,7 @@ struct ContentView: View {
                 }
             }
         }
-        .navigationTitle(manager.encounter.name)
+        .navigationTitle("")
         .sheet(isPresented: $showAddPC) {
             AddCombatantSheet(kind: .pc) { manager.addCombatant($0) }
         }

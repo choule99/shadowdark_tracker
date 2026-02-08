@@ -8,10 +8,8 @@ struct InitiativeListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Initiative")
-                    .font(AppFont.heading)
-                Spacer()
+            HStack(spacing: 12){
+
                 Button {
                     if isEditingInitiative {
                         commitAllValues()
@@ -22,14 +20,45 @@ struct InitiativeListView: View {
                 } label: {
                     Image(systemName: isEditingInitiative ? "checkmark.circle.fill" : "pencil.circle")
                 }
-                .buttonStyle(.plain)
-                .font(AppFont.body)
                 .foregroundStyle(isEditingInitiative ? .blue : .secondary)
                 .help(isEditingInitiative ? "Done editing initiative" : "Edit initiative scores")
+                
+                Text("Initiative")
+                    .font(AppFont.heading)
+
                 Text("Round \(manager.encounter.currentRound)")
                     .font(AppFont.label)
                     .foregroundStyle(.secondary)
+
+                Spacer()
+
+                Button {
+                    manager.rollInitiativeForNPCs()
+                } label: {
+                    Image(systemName: "dice")
+                }
+                .help("Roll NPC Initiative")
+                .disabled(manager.encounter.combatants.filter { $0.kind != .pc }.isEmpty)
+
+                Button {
+                    manager.startCombat()
+                } label: {
+                    Image(systemName: "flag.checkered")
+                }
+                .help("Start Combat")
+                .disabled(manager.encounter.combatants.isEmpty || manager.encounter.currentRound > 0)
+
+                Button {
+                    manager.nextTurn()
+                } label: {
+                    Image(systemName: "forward")
+                }
+                .help("Next Turn")
+                .disabled(manager.encounter.currentRound == 0)
             }
+            .buttonStyle(.plain)
+            .font(AppFont.body)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 

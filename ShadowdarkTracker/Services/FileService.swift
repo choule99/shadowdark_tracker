@@ -37,8 +37,6 @@ enum FileService {
         ensureDirectories()
         let panel = NSSavePanel()
         panel.title = "Save Encounter"
-        panel.allowedContentTypes = [.json]
-        panel.allowsOtherFileTypes = false
         panel.nameFieldStringValue = "\(encounter.name).sdenc"
         panel.directoryURL = encountersDirectory
 
@@ -50,8 +48,6 @@ enum FileService {
     @MainActor static func loadEncounter() throws -> Encounter? {
         let panel = NSOpenPanel()
         panel.title = "Load Encounter"
-        panel.allowedContentTypes = [.json]
-        panel.allowsOtherFileTypes = true
         panel.directoryURL = encountersDirectory
 
         guard panel.runModal() == .OK, let url = panel.url else { return nil }

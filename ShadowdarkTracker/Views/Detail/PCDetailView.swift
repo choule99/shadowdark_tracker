@@ -16,6 +16,7 @@ struct PCDetailView: View {
     @State private var hasShield: Bool = false
     @State private var initiative: Int = 0
     @State private var hpAmount: Int = 0
+    @State private var showConditions = false
 
     var body: some View {
         ScrollView {
@@ -139,32 +140,77 @@ struct PCDetailView: View {
 
                 Divider()
 
+                // Conditions
+                FlowLayout(spacing: 6) {
+                    Button {
+                        showConditions.toggle()
+                    } label: {
+                        Image(systemName: "plus.circle")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Add/remove conditions")
+                    .popover(isPresented: $showConditions) {
+                        ConditionToggles(combatantID: combatant.id, conditions: combatant.conditions)
+                            .padding()
+                            .frame(width: 320)
+                    }
+
+                    ForEach(combatant.conditions.sorted(), id: \.self) { condition in
+                        Text(condition.label)
+                            .font(AppFont.small)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.orange.opacity(0.3))
+                            .clipShape(Capsule())
+                    }
+                }
+
+                Divider()
+
                 HStack(spacing: 8) {
                     TextField("HP", value: $hpAmount, format: .number)
                         .textFieldStyle(.roundedBorder)
                         .font(AppFont.body)
                         .frame(width: 56)
+                    
                     Button("Damage") {
                         manager.applyDamage(to: combatant.id, amount: hpAmount)
                         currentHP = max(0, currentHP - hpAmount)
                         hpAmount = 0
                     }
-                    .controlSize(.regular)
+                    .controlSize(.large)
                     .tint(.red)
+
                     Button("Heal") {
                         manager.applyHealing(to: combatant.id, amount: hpAmount)
                         currentHP = min(maxHP, currentHP + hpAmount)
                         hpAmount = 0
                     }
-                    .controlSize(.regular)
+                    .controlSize(.large)
                     .tint(.green)
+                    Spacer()
+
+                    Button {
+                        manager.applyHealing(to: combatant.id, amount: combatant.maxHP - combatant.currentHP)
+                        currentHP = maxHP
+                    } label: {
+                        Image(systemName: "heart.fill")
+                    }
+                    .controlSize(.large)
+                    .tint(.green)
+                    .help("Full heal")
+
+                    Button {
+                        manager.applyDamage(to: combatant.id, amount: combatant.currentHP)
+                        currentHP = 0
+                    } label: {
+                        Text("☠️")
+                    }
+                    .controlSize(.large)
+                    .tint(.red)
+                    .help("Kill — set HP to 0")
                 }
-
-                Divider()
-
-                Text("Conditions")
-                    .font(AppFont.heading)
-                ConditionToggles(combatantID: combatant.id, conditions: combatant.conditions)
             }
             .padding()
         }

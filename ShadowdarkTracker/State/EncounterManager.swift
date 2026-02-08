@@ -453,13 +453,44 @@ final class EncounterManager {
     }
 
     @MainActor func loadEncounter() {
+        let currentPCs = encounter.combatants.filter { $0.kind == .pc }
+
         if let loaded = try? FileService.loadEncounter() {
             encounter = loaded
+            numberDuplicateNames()
+            preservePCs(currentPCs)
             selectedCombatantID = encounter.activeCombatantID ?? encounter.combatants.first?.id
         }
     }
 
-    @MainActor func importEncounters() -> Int {
+    private func preservePCs(_ pcs: [Combatant]) {
+        guard !pcs.isEmpty else { return }
+        // Remove any PCs that came from the loaded file
+        encounter.combatants.removeAll { $0.kind == .pc }
+        // Add the preserved PCs (with their current state)
+        encounter.combatants.append(contentsOf: pcs)
+    }
+
+    private func numberDuplicateNames() {
+        var nameCounts: [String: Int] = [:]
+        for combatant in encounter.combatants {
+            nameCounts[combatant.name, default: 0] += 1
+        }
+        let duplicates = Set(nameCounts.filter { $0.value > 1 }.map(\.key))
+        guard !duplicates.isEmpty else { return }
+
+        var counters: [String: Int] = [:]
+        for i in encounter.combatants.indices {
+            let name = encounter.combatants[i].name
+            if duplicates.contains(name) {
+                let num = counters[name, default: 0] + 1
+                counters[name] = num
+                encounter.combatants[i].name = "\(name) \(num)"
+            }
+        }
+    }
+
+    @discardableResult @MainActor func importEncounters() -> Int {
         (try? FileService.importEncounters()) ?? 0
     }
 
