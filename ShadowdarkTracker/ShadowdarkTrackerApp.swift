@@ -5,10 +5,11 @@ struct ShadowdarkTrackerApp: App {
     @State private var manager = EncounterManager()
     @State private var partyStore = PartyStore()
     @State private var templateStore = TemplateStore()
+    @State private var showTemplateEditor = false
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(showTemplateEditor: $showTemplateEditor)
                 .environment(manager)
                 .environment(partyStore)
                 .environment(templateStore)
@@ -21,6 +22,11 @@ struct ShadowdarkTrackerApp: App {
                     manager.newEncounter()
                 }
                 .keyboardShortcut("n")
+
+                Button("New Template...") {
+                    showTemplateEditor = true
+                }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
 
                 Divider()
 

@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var showAddNPC = false
     @State private var showPartyPicker = false
     @State private var showTemplateLibrary = false
+    @Binding var showTemplateEditor: Bool
 
     var body: some View {
         HSplitView {
@@ -108,6 +109,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showTemplateLibrary) {
             TemplateLibraryView()
+        }
+        .sheet(isPresented: $showTemplateEditor) {
+            TemplateEditorView()
         }
     }
 }
