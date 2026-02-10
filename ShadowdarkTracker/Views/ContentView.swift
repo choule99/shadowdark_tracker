@@ -60,37 +60,31 @@ struct ContentView: View {
 
             ToolbarItemGroup(placement: .primaryAction) {
                 Menu {
-                    Button("Add PC") { showAddPC = true }
-                    Button("Add Monster") { showAddMonster = true }
-                    Button("Add NPC") { showAddNPC = true }
-                    Divider()
-                    Button("Load Party...") { showPartyPicker = true }
-                    Button("Template Library...") { showTemplateLibrary = true }
-                } label: {
-                    Label("Add", systemImage: "plus")
-                }
-
-                Button {
-                    manager.saveEncounter()
-                } label: {
-                    Label("Save", systemImage: "square.and.arrow.down")
-                }
-
-                Menu {
-                    Button("Load Encounter...") {
+                    Button {
+                        manager.newEncounter()
+                    } label: {
+                        Label("New", systemImage: "doc.badge.plus")
+                    }
+                    Button("Load Encounter...", systemImage: "internaldrive") {
                         manager.loadEncounter()
                     }
-                    Button("Import Encounters...") {
+                    Button("Import Encounters...", systemImage: "archivebox") {
                         manager.importEncounters()
                     }
+                    Button {
+                        manager.saveEncounter()
+                    } label: {
+                        Label("Save Encounter", systemImage: "square.and.arrow.down")
+                    }
+                    Divider()
+                    Button("Load Party...", systemImage: "figure.2") { showPartyPicker = true }
+                    Button("Add PC", systemImage: "figure.stand") { showAddPC = true }
+                    Divider()
+                    Button("Template Library...", systemImage: "document.viewfinder") { showTemplateLibrary = true }
+                    Button("Add Monster", systemImage: "hare") { showAddMonster = true }
+                    Button("Add NPC", systemImage: "theatermasks") { showAddNPC = true }
                 } label: {
-                    Label("Load", systemImage: "square.and.arrow.up")
-                }
-
-                Button {
-                    manager.newEncounter()
-                } label: {
-                    Label("New", systemImage: "doc.badge.plus")
+                    Label("Add", systemImage: "plus")
                 }
             }
         }

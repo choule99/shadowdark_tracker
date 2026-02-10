@@ -1,9 +1,17 @@
 import Foundation
 
+struct DicePoolRequest: Equatable {
+    let id: UUID
+    var label: String
+    var pool: [DiceExpression]
+    var modifier: Int
+}
+
 @Observable
 final class EncounterManager {
     var encounter: Encounter = Encounter()
     var selectedCombatantID: UUID?
+    var pendingDicePoolRequest: DicePoolRequest?
 
     var selectedCombatant: Combatant? {
         guard let id = selectedCombatantID else { return nil }
@@ -211,6 +219,13 @@ final class EncounterManager {
             log("\(first.name)'s turn", event: .turnStart, combatantName: first.name)
         }
         encounter.modifiedAt = Date()
+    }
+
+    // MARK: - Dice Pool
+
+    func sendToDicePool(label: String, dice: DiceExpression) {
+        let pool = [DiceExpression(count: dice.count, sides: dice.sides, modifier: 0)]
+        pendingDicePoolRequest = DicePoolRequest(id: UUID(), label: label, pool: pool, modifier: dice.modifier)
     }
 
     // MARK: - Combat Actions

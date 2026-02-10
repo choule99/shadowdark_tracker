@@ -34,6 +34,16 @@ struct AttackActionView: View {
             }
             .controlSize(.regular)
             .tint(.red)
+
+            Button {
+                manager.sendToDicePool(label: "\(attack.name) damage", dice: attack.damage)
+            } label: {
+                Image(systemName: "square.and.pencil")
+                    .font(AppFont.label)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.regular)
+            .help("Send to dice pool for editing")
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 6).fill(.background))

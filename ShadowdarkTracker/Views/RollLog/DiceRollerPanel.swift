@@ -33,9 +33,22 @@ struct DiceRollerPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Roll label (optional)", text: $label)
-                .textFieldStyle(.roundedBorder)
-                .font(AppFont.body)
+            HStack {
+                TextField("Roll label (optional)", text: $label)
+                    .textFieldStyle(.roundedBorder)
+                    .font(AppFont.body)
+
+                Button("Clear", systemImage: "trash") {
+                    label = ""
+                    flatModifier = 0
+                    mode = .normal
+                    isCritical = false
+                    dicePool.removeAll()
+                }
+                    .font(AppFont.body)
+                    .controlSize(.large)
+                    .buttonStyle(.borderless)
+            }
 
             // Quick-add buttons
             HStack(spacing: 4) {
@@ -90,33 +103,24 @@ struct DiceRollerPanel: View {
 
             // Current pool display
             if !dicePool.isEmpty {
-                HStack(alignment: .firstTextBaseline, spacing: 0){
-                    FlowLayout(spacing: 6) {
-                        ForEach(Array(dicePool.enumerated()), id: \.offset) { idx, expr in
-                            HStack(spacing: 3) {
-                                Text(expr.description)
-                                    .font(AppFont.mono)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(.blue.opacity(0.15))
-                                    .clipShape(Capsule())
-                                Button {
-                                    removeDice(at: idx)
-                                } label: {
-                                    Image(systemName: "minus")
-                                        .font(AppFont.small)
-                                }
-                                .buttonStyle(.plain)
+                FlowLayout(spacing: 6) {
+                    ForEach(Array(dicePool.enumerated()), id: \.offset) { idx, expr in
+                        HStack(spacing: 3) {
+                            Text(expr.description)
+                                .font(AppFont.mono)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(.blue.opacity(0.15))
+                                .clipShape(Capsule())
+                            Button {
+                                removeDice(at: idx)
+                            } label: {
+                                Image(systemName: "minus")
+                                    .font(AppFont.small)
                             }
+                            .buttonStyle(.plain)
                         }
                     }
-
-                    Spacer()
-
-                    Button("Clear") { dicePool.removeAll() }
-                        .font(AppFont.body)
-                        .controlSize(.large)
-                        .buttonStyle(.borderless)
                 }
             }
 
@@ -180,6 +184,15 @@ struct DiceRollerPanel: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))
+        .onChange(of: manager.pendingDicePoolRequest?.id) {
+            if let request = manager.pendingDicePoolRequest {
+                dicePool = request.pool
+                flatModifier = request.modifier
+                label = request.label
+                isCritical = false
+                mode = .normal
+            }
+        }
     }
 
     private func performRoll() {

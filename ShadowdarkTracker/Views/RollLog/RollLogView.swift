@@ -9,7 +9,7 @@ struct RollLogView: View {
                 Text("Combat Log")
                     .font(AppFont.heading)
                 Spacer()
-                Button("Clear") {
+                Button("Clear", systemImage: "trash") {
                     manager.encounter.rollLog.removeAll()
                 }
                 .controlSize(.regular)

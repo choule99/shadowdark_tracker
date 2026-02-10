@@ -328,26 +328,37 @@ private struct SpellEffectButton: View {
     let combatantName: String
 
     var body: some View {
-        Menu {
-            Button("\(effect.name): \(effect.dice.description)") {
-                manager.rollSpellEffect(effect, spellName: spellName, combatantName: combatantName, isCritical: false)
+        HStack(spacing: 4) {
+            Menu {
+                Button("\(effect.name): \(effect.dice.description)") {
+                    manager.rollSpellEffect(effect, spellName: spellName, combatantName: combatantName, isCritical: false)
+                }
+                Button("Critical (x2 dice)") {
+                    manager.rollSpellEffect(effect, spellName: spellName, combatantName: combatantName, isCritical: true)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: effect.trigger == .onSuccess ? "checkmark.circle" : "xmark.circle")
+                        .font(AppFont.small)
+                    Text("\(effect.name): \(effect.dice.description)")
+                        .font(AppFont.mono)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(effect.trigger == .onSuccess ? .green.opacity(0.2) : .red.opacity(0.2))
+                .clipShape(Capsule())
             }
-            Button("Critical (x2 dice)") {
-                manager.rollSpellEffect(effect, spellName: spellName, combatantName: combatantName, isCritical: true)
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: effect.trigger == .onSuccess ? "checkmark.circle" : "xmark.circle")
+            .buttonStyle(.plain)
+
+            Button {
+                manager.sendToDicePool(label: "\(spellName) - \(effect.name)", dice: effect.dice)
+            } label: {
+                Image(systemName: "square.and.pencil")
                     .font(AppFont.small)
-                Text("\(effect.name): \(effect.dice.description)")
-                    .font(AppFont.mono)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(effect.trigger == .onSuccess ? .green.opacity(0.2) : .red.opacity(0.2))
-            .clipShape(Capsule())
+            .buttonStyle(.plain)
+            .help("Send to dice pool for editing")
         }
-        .buttonStyle(.plain)
     }
 }
 
@@ -428,6 +439,15 @@ private struct SpecialAbilityRowView: View {
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
+
+                    Button {
+                        manager.sendToDicePool(label: ability.name, dice: dice)
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                            .font(AppFont.small)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Send to dice pool for editing")
                 }
 
                 // Recharge button if applicable
