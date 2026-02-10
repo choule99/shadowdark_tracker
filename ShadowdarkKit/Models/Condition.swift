@@ -1,6 +1,6 @@
 import Foundation
 
-enum Condition: String, Codable, CaseIterable, Sendable, Comparable {
+public enum Condition: String, Codable, CaseIterable, Sendable, Comparable {
     case blinded
     case charmed
     case deafened
@@ -17,11 +17,11 @@ enum Condition: String, Codable, CaseIterable, Sendable, Comparable {
     case surprised
     case unconscious
 
-    var label: String {
+    public var label: String {
         rawValue.capitalized
     }
 
-    static func < (lhs: Condition, rhs: Condition) -> Bool {
+    public static func < (lhs: Condition, rhs: Condition) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
 }

@@ -1,40 +1,36 @@
 import Foundation
 
-enum Ability: String, Codable, CaseIterable, Sendable {
+public enum Ability: String, Codable, CaseIterable, Sendable {
     case str, dex, con, int, wis, cha
 
-    var label: String { rawValue.uppercased() }
+    public var label: String { rawValue.uppercased() }
 }
 
-struct AbilityCheck: Codable, Equatable, Sendable {
-    var dc: Int
-    var ability: Ability
+public struct AbilityCheck: Codable, Equatable, Sendable {
+    public var dc: Int
+    public var ability: Ability
 
-    var label: String { "DC \(dc) \(ability.label)" }
+    public init(dc: Int, ability: Ability) {
+        self.dc = dc
+        self.ability = ability
+    }
+
+    public var label: String { "DC \(dc) \(ability.label)" }
 }
 
-struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
-    let id: UUID
-    var name: String
-    var description: String
+public struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public var name: String
+    public var description: String
 
-    // Optional DC check (e.g., DC 11 WIS)
-    var abilityCheck: AbilityCheck?
+    public var abilityCheck: AbilityCheck?
+    public var dice: DiceExpression?
+    public var maxUsesPerDay: Int?
+    public var usesRemaining: Int?
+    public var rechargeOn: Int?
+    public var isAvailable: Bool
 
-    // Optional dice pool for effects (can be doubled on crit)
-    var dice: DiceExpression?
-
-    // Usage limits (nil = unlimited)
-    var maxUsesPerDay: Int?
-    var usesRemaining: Int?
-
-    // Recharge mechanism: roll 1d6 each round, recharges if roll >= rechargeOn
-    // e.g., rechargeOn = 4 means recharges on 4, 5, or 6
-    // nil = no recharge mechanic
-    var rechargeOn: Int?
-    var isAvailable: Bool
-
-    init(
+    public init(
         id: UUID = UUID(),
         name: String,
         description: String = "",
@@ -54,9 +50,9 @@ struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
         self.isAvailable = true
     }
 
-    var hasRecharge: Bool { rechargeOn != nil }
+    public var hasRecharge: Bool { rechargeOn != nil }
 
-    var rechargeLabel: String? {
+    public var rechargeLabel: String? {
         guard let min = rechargeOn else { return nil }
         if min == 6 {
             return "Recharge 6"
@@ -65,7 +61,7 @@ struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    var canUse: Bool {
+    public var canUse: Bool {
         guard isAvailable else { return false }
         if let remaining = usesRemaining {
             return remaining > 0
@@ -73,7 +69,7 @@ struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
         return true
     }
 
-    var usageLabel: String? {
+    public var usageLabel: String? {
         if let max = maxUsesPerDay, let remaining = usesRemaining {
             return "\(remaining)/\(max) per day"
         }

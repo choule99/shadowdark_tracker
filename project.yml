@@ -3,16 +3,27 @@ options:
   bundleIdPrefix: com.shadowdark
   deploymentTarget:
     macOS: "14.0"
+    iOS: "18.0"
   xcodeVersion: "16.0"
 settings:
   SWIFT_VERSION: "6.0"
   SWIFT_STRICT_CONCURRENCY: complete
 targets:
+  ShadowdarkKit:
+    type: framework
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - ShadowdarkKit
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.shadowdark.ShadowdarkKit
+      GENERATE_INFOPLIST_FILE: YES
   ShadowdarkTracker:
     type: application
     platform: macOS
     sources:
       - ShadowdarkTracker
+    dependencies:
+      - target: ShadowdarkKit
     settings:
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.games"
@@ -23,3 +34,23 @@ targets:
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_NSHumanReadableCopyright: ""
       COMBINE_HIDPI_IMAGES: YES
+  ShadowdarkCharacter:
+    type: application
+    platform: iOS
+    sources:
+      - ShadowdarkCharacter
+    dependencies:
+      - target: ShadowdarkKit
+    settings:
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.games"
+      PRODUCT_BUNDLE_IDENTIFIER: com.shadowdark.ShadowdarkCharacter
+      PRODUCT_NAME: Shadowdark Character
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: "1"
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"

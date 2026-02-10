@@ -1,15 +1,5 @@
 import Foundation
-
-enum CharacterClass: String, Codable, CaseIterable, Sendable {
-    case fighter = "Fighter"
-    case priest = "Priest"
-    case thief = "Thief"
-    case wizard = "Wizard"
-    case ranger = "Ranger"
-    case bard = "Bard"
-
-    var label: String { rawValue }
-}
+import ShadowdarkKit
 
 enum CombatantKind: String, Codable, CaseIterable, Sendable {
     case pc

@@ -1,9 +1,9 @@
 import Foundation
 
-enum DiceParser {
+public enum DiceParser {
     nonisolated(unsafe) private static let pattern = /(\d+)d(\d+)([+-]\d+)?/
 
-    static func parse(_ input: String) -> DiceExpression? {
+    public static func parse(_ input: String) -> DiceExpression? {
         let trimmed = input.trimmingCharacters(in: .whitespaces).lowercased()
         guard let match = trimmed.wholeMatch(of: pattern) else { return nil }
 

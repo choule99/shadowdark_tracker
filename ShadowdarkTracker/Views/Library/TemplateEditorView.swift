@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct TemplateEditorView: View {
     @Environment(TemplateStore.self) private var templateStore
@@ -13,7 +14,7 @@ struct TemplateEditorView: View {
     @State private var flySpeed = 0
     @State private var swimSpeed = 0
     @State private var level = 1
-    @State private var alignment: Alignment = .neutral
+    @State private var alignment: ShadowdarkKit.Alignment = .neutral
     @State private var isDarkAdapted = false
     @State private var tags = ""
 
@@ -84,7 +85,7 @@ struct TemplateEditorView: View {
                             CompactField("DEX", value: $dexMod)
                             CompactField("LV", value: $level)
                             Picker("", selection: $alignment) {
-                                ForEach(Alignment.allCases, id: \.self) { a in
+                                ForEach(ShadowdarkKit.Alignment.allCases, id: \.self) { a in
                                     Text(a.label).tag(a)
                                 }
                             }

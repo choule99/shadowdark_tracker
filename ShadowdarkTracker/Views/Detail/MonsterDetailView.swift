@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct MonsterDetailView: View {
     @Environment(EncounterManager.self) private var manager

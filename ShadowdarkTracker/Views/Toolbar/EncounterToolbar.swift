@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct AddCombatantSheet: View {
     let kind: CombatantKind

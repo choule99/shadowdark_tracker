@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct ConditionBadges: View {
     let conditions: Set<Condition>

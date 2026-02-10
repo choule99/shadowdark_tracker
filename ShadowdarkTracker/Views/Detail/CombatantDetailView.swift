@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct CombatantDetailView: View {
     @Environment(EncounterManager.self) private var manager

@@ -1,17 +1,17 @@
 import Foundation
 
-enum SpellRange: String, Codable, CaseIterable, Sendable {
+public enum SpellRange: String, Codable, CaseIterable, Sendable {
     case `self` = "Self"
     case close = "Close"
     case near = "Near"
     case far = "Far"
 }
 
-enum SpellEffectTrigger: String, Codable, CaseIterable, Sendable {
+public enum SpellEffectTrigger: String, Codable, CaseIterable, Sendable {
     case onSuccess
     case onFailure
 
-    var label: String {
+    public var label: String {
         switch self {
         case .onSuccess: "On Success"
         case .onFailure: "On Failure"
@@ -19,13 +19,13 @@ enum SpellEffectTrigger: String, Codable, CaseIterable, Sendable {
     }
 }
 
-struct SpellEffect: Codable, Identifiable, Equatable, Sendable {
-    let id: UUID
-    var name: String
-    var dice: DiceExpression
-    var trigger: SpellEffectTrigger
+public struct SpellEffect: Codable, Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public var name: String
+    public var dice: DiceExpression
+    public var trigger: SpellEffectTrigger
 
-    init(id: UUID = UUID(), name: String, dice: DiceExpression, trigger: SpellEffectTrigger = .onSuccess) {
+    public init(id: UUID = UUID(), name: String, dice: DiceExpression, trigger: SpellEffectTrigger = .onSuccess) {
         self.id = id
         self.name = name
         self.dice = dice
@@ -33,7 +33,7 @@ struct SpellEffect: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-enum SpellDuration: Codable, Equatable, Sendable {
+public enum SpellDuration: Codable, Equatable, Sendable {
     case instant
     case turns(Int)
     case rounds(Int)
@@ -42,7 +42,7 @@ enum SpellDuration: Codable, Equatable, Sendable {
     case days(Int)
     case focus
 
-    var label: String {
+    public var label: String {
         switch self {
         case .instant: return "Instant"
         case .turns(let n): return n == 1 ? "1 turn" : "\(n) turns"
@@ -55,18 +55,18 @@ enum SpellDuration: Codable, Equatable, Sendable {
     }
 }
 
-struct Spell: Codable, Identifiable, Equatable, Sendable {
-    let id: UUID
-    var name: String
-    var tier: Int
-    var dc: Int
-    var effects: [SpellEffect]
-    var range: SpellRange
-    var duration: SpellDuration
-    var requiresFocus: Bool
-    var description: String
+public struct Spell: Codable, Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public var name: String
+    public var tier: Int
+    public var dc: Int
+    public var effects: [SpellEffect]
+    public var range: SpellRange
+    public var duration: SpellDuration
+    public var requiresFocus: Bool
+    public var description: String
 
-    init(
+    public init(
         id: UUID = UUID(),
         name: String,
         tier: Int = 1,

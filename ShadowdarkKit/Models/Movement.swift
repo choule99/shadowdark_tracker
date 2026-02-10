@@ -1,11 +1,11 @@
 import Foundation
 
-enum MovementType: String, Codable, CaseIterable, Sendable {
+public enum MovementType: String, Codable, CaseIterable, Sendable {
     case walk
     case fly
     case swim
 
-    var label: String {
+    public var label: String {
         switch self {
         case .walk: "Walk"
         case .fly: "Fly"
@@ -13,7 +13,7 @@ enum MovementType: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    var icon: String {
+    public var icon: String {
         switch self {
         case .walk: "figure.walk"
         case .fly: "bird"
@@ -22,18 +22,18 @@ enum MovementType: String, Codable, CaseIterable, Sendable {
     }
 }
 
-struct MovementMode: Codable, Identifiable, Equatable, Sendable {
-    let id: UUID
-    var type: MovementType
-    var distance: Int
+public struct MovementMode: Codable, Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public var type: MovementType
+    public var distance: Int
 
-    init(id: UUID = UUID(), type: MovementType, distance: Int) {
+    public init(id: UUID = UUID(), type: MovementType, distance: Int) {
         self.id = id
         self.type = type
         self.distance = distance
     }
 
-    var label: String {
+    public var label: String {
         "\(type.label) \(distance) ft"
     }
 }

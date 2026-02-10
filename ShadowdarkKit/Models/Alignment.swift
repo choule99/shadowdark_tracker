@@ -1,11 +1,11 @@
 import Foundation
 
-enum Alignment: String, Codable, CaseIterable, Sendable {
+public enum Alignment: String, Codable, CaseIterable, Sendable {
     case lawful
     case neutral
     case chaotic
 
-    var label: String {
+    public var label: String {
         rawValue.capitalized
     }
 }

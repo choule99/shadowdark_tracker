@@ -1,7 +1,7 @@
 import Foundation
 
-enum DiceRoller {
-    static func rollD20(modifier: Int, mode: RollMode = .normal) -> (values: [Int], total: Int, isNat20: Bool, isNat1: Bool) {
+public enum DiceRoller {
+    public static func rollD20(modifier: Int, mode: RollMode = .normal) -> (values: [Int], total: Int, isNat20: Bool, isNat1: Bool) {
         switch mode {
         case .normal:
             let roll = Int.random(in: 1...20)
@@ -19,7 +19,7 @@ enum DiceRoller {
         }
     }
 
-    static func roll(_ expression: DiceExpression) -> (values: [Int], total: Int) {
+    public static func roll(_ expression: DiceExpression) -> (values: [Int], total: Int) {
         guard expression.count > 0, expression.sides > 0 else {
             return ([], expression.modifier)
         }
@@ -31,7 +31,7 @@ enum DiceRoller {
         return (values, max(total, 0))
     }
 
-    static func rollInitiative(dexModifier: Int) -> (values: [Int], total: Int) {
+    public static func rollInitiative(dexModifier: Int) -> (values: [Int], total: Int) {
         let roll = Int.random(in: 1...20)
         return ([roll], roll + dexModifier)
     }

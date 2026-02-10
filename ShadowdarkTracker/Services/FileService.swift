@@ -1,19 +1,8 @@
 import Foundation
 import AppKit
+import ShadowdarkKit
 
 enum FileService {
-    private static let encoder: JSONEncoder = {
-        let e = JSONEncoder()
-        e.dateEncodingStrategy = .iso8601
-        e.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return e
-    }()
-
-    private static let decoder: JSONDecoder = {
-        let d = JSONDecoder()
-        d.dateDecodingStrategy = .iso8601
-        return d
-    }()
 
     private static var baseDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -41,7 +30,7 @@ enum FileService {
         panel.directoryURL = encountersDirectory
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let data = try encoder.encode(encounter)
+        let data = try ShadowdarkCoder.encode(encounter)
         try data.write(to: url)
     }
 
@@ -52,7 +41,7 @@ enum FileService {
 
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         let data = try Data(contentsOf: url)
-        return try decoder.decode(Encounter.self, from: data)
+        return try ShadowdarkCoder.decode(Encounter.self, from: data)
     }
 
     @MainActor static func importEncounters() throws -> Int {
@@ -85,13 +74,13 @@ enum FileService {
 
     static func autoSaveEncounter(_ encounter: Encounter) {
         ensureDirectories()
-        guard let data = try? encoder.encode(encounter) else { return }
+        guard let data = try? ShadowdarkCoder.encode(encounter) else { return }
         try? data.write(to: autoSaveURL)
     }
 
     static func loadAutoSave() -> Encounter? {
         guard let data = try? Data(contentsOf: autoSaveURL) else { return nil }
-        return try? decoder.decode(Encounter.self, from: data)
+        return try? ShadowdarkCoder.decode(Encounter.self, from: data)
     }
 
     static func removeAutoSave() {
@@ -101,10 +90,10 @@ enum FileService {
     // MARK: - Generic
 
     static func encode<T: Encodable>(_ value: T) throws -> Data {
-        try encoder.encode(value)
+        try ShadowdarkCoder.encode(value)
     }
 
     static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
-        try decoder.decode(type, from: data)
+        try ShadowdarkCoder.decode(type, from: data)
     }
 }

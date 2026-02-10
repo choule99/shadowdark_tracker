@@ -1,10 +1,5 @@
 import Foundation
-
-enum RollMode: String, Codable, Sendable {
-    case normal
-    case advantage
-    case disadvantage
-}
+import ShadowdarkKit
 
 enum CombatLogEvent: Codable, Equatable, Sendable {
     // Dice rolls

@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct PartyPickerView: View {
     @Environment(EncounterManager.self) private var manager

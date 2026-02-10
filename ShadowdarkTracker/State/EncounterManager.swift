@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import ShadowdarkKit
 
 struct DicePoolRequest: Equatable {
     let id: UUID

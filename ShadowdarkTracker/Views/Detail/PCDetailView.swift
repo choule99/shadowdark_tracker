@@ -1,4 +1,5 @@
 import SwiftUI
+import ShadowdarkKit
 
 struct PCDetailView: View {
     @Environment(EncounterManager.self) private var manager
