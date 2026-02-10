@@ -43,9 +43,30 @@ struct DiceRollerPanel: View {
                     Button("d\(sides)") {
                         addDice(count: 1, sides: sides)
                     }
-                    .controlSize(.regular)
                     .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .font(AppFont.toolbarButton)
                 }
+
+                Spacer()
+
+                // Modifier and Critical
+                Text("Modifier:")
+                    .font(AppFont.label)
+                TextField("+/-", value: $flatModifier, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .font(AppFont.body)
+                    .frame(width: 56)
+
+                Toggle(isOn: $isCritical) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(isCritical ? .yellow : .secondary)
+                        Text("Critical")
+                            .font(AppFont.label)
+                    }
+                }
+                .toggleStyle(.button)
             }
 
             // Custom dice add
@@ -63,94 +84,98 @@ struct DiceRollerPanel: View {
                 Button("Add") {
                     addDice(count: addCount, sides: addSides)
                 }
-                .controlSize(.regular)
+                .controlSize(.large)
+                .font(AppFont.toolbarButton)
             }
 
             // Current pool display
             if !dicePool.isEmpty {
-                HStack(spacing: 6) {
-                    ForEach(Array(dicePool.enumerated()), id: \.offset) { idx, expr in
-                        HStack(spacing: 3) {
-                            Text(expr.description)
-                                .font(AppFont.mono)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(.blue.opacity(0.15))
-                                .clipShape(Capsule())
-                            Button {
-                                removeDice(at: idx)
-                            } label: {
-                                Image(systemName: "minus")
-                                    .font(AppFont.small)
+                HStack(alignment: .firstTextBaseline, spacing: 0){
+                    FlowLayout(spacing: 6) {
+                        ForEach(Array(dicePool.enumerated()), id: \.offset) { idx, expr in
+                            HStack(spacing: 3) {
+                                Text(expr.description)
+                                    .font(AppFont.mono)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(.blue.opacity(0.15))
+                                    .clipShape(Capsule())
+                                Button {
+                                    removeDice(at: idx)
+                                } label: {
+                                    Image(systemName: "minus")
+                                        .font(AppFont.small)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
+
                     Spacer()
+
                     Button("Clear") { dicePool.removeAll() }
-                        .controlSize(.regular)
+                        .font(AppFont.body)
+                        .controlSize(.large)
                         .buttonStyle(.borderless)
                 }
             }
 
-            // Modifier and Critical
+
+
             HStack {
-                Text("Modifier:")
-                    .font(AppFont.label)
-                TextField("+/-", value: $flatModifier, format: .number)
-                    .textFieldStyle(.roundedBorder)
-                    .font(AppFont.body)
-                    .frame(width: 56)
-
-                Spacer()
-
-                Toggle(isOn: $isCritical) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "star.fill")
-                            .foregroundStyle(isCritical ? .yellow : .secondary)
-                        Text("Critical")
-                            .font(AppFont.label)
-                    }
+                // Roll button
+                Button {
+                    mode = .normal
+                    performRoll()
+                } label: {
+                    Text("Roll 🎲")
+                        .font(AppFont.bodyBold)
+                        .frame(maxWidth: .infinity)
                 }
-                .toggleStyle(.checkbox)
-            }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(dicePool.isEmpty)
 
-            // Mode selector
-            Picker("", selection: $mode) {
-                Text("Normal").tag(RollMode.normal)
-                Text("Advantage").tag(RollMode.advantage)
-                Text("Disadvantage").tag(RollMode.disadvantage)
-            }
-            .labelsHidden()
-            .pickerStyle(.segmented)
+                // Roll button
+                Button {
+                    mode = .advantage
+                    isCritical = false
+                    dicePool = [
+                        .init(count: 1, sides: 20, modifier: flatModifier)
+                    ]
+                    performRoll()
+                } label: {
+                    Text("🗡️ Adv.")
+                        .font(AppFont.bodyBold)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
 
-            // Roll button
-            Button {
-                performRoll()
-            } label: {
-                Text("Roll")
-                    .font(AppFont.bodyBold)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(dicePool.isEmpty)
+                // Roll button
+                Button {
+                    mode = .disadvantage
+                    isCritical = false
+                    dicePool = [
+                        .init(count: 1, sides: 20, modifier: flatModifier)
+                    ]
+                    performRoll()
+                } label: {
+                    Text("🥄 Dis.")
+                        .font(AppFont.bodyBold)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
 
-            Divider()
-                .padding(.vertical, 4)
-
-            // Quick rolls section
-            HStack {
                 Button {
                     manager.rollLightMishap()
                 } label: {
-                    Label("Light Mishap", systemImage: "flame")
+                    Label("Mishap", systemImage: "flame")
                         .font(AppFont.label)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.regular)
-
-                Spacer()
             }
         }
         .padding(10)

@@ -5,6 +5,7 @@ enum AppFont {
     static let title = Font.system(size: 24, weight: .bold)
     static let title2 = Font.system(size: 20, weight: .bold)
     static let heading = Font.system(size: 18, weight: .semibold)
+    static let toolbarButton = Font.system(size: 22)
     static let body = Font.system(size: 16)
     static let bodyBold = Font.system(size: 16, weight: .bold)
     static let label = Font.system(size: 14)

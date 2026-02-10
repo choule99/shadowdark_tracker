@@ -57,7 +57,7 @@ struct InitiativeListView: View {
                 .disabled(manager.encounter.currentRound == 0)
             }
             .buttonStyle(.plain)
-            .font(AppFont.body)
+            .font(AppFont.toolbarButton)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
