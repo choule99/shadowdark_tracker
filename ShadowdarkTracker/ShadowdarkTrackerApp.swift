@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 @main
 struct ShadowdarkTrackerApp: App {
@@ -6,6 +7,9 @@ struct ShadowdarkTrackerApp: App {
     @State private var partyStore = PartyStore()
     @State private var templateStore = TemplateStore()
     @State private var showTemplateEditor = false
+    @State private var hasLoadedAutoSave = false
+
+    private let willTerminate = NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +17,18 @@ struct ShadowdarkTrackerApp: App {
                 .environment(manager)
                 .environment(partyStore)
                 .environment(templateStore)
+                .onAppear {
+                    if !hasLoadedAutoSave {
+                        manager.loadAutoSavedEncounter()
+                        hasLoadedAutoSave = true
+                    }
+                }
+                .onReceive(manager.stateDidChange.throttle(for: .seconds(5), scheduler: RunLoop.main, latest: true)) { _ in
+                    manager.autoSave()
+                }
+                .onReceive(willTerminate) { _ in
+                    manager.autoSave()
+                }
         }
         .windowStyle(.titleBar)
         .defaultSize(width: 1100, height: 700)

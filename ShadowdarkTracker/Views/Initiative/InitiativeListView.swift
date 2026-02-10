@@ -5,6 +5,7 @@ struct InitiativeListView: View {
 
     @State private var isEditingInitiative = false
     @State private var editValues: [UUID: String] = [:]
+    @State private var combatantToRemove: UUID?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -55,6 +56,15 @@ struct InitiativeListView: View {
                 }
                 .help("Next Turn")
                 .disabled(manager.encounter.currentRound == 0)
+
+                Button {
+                    combatantToRemove = manager.selectedCombatantID
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .help("Remove selected combatant")
+                .disabled(manager.selectedCombatantID == nil)
+                .foregroundStyle(manager.selectedCombatantID != nil ? .red : .secondary)
             }
             .buttonStyle(.plain)
             .font(AppFont.toolbarButton)
@@ -101,8 +111,34 @@ struct InitiativeListView: View {
                     )
                     .tag(combatant.id)
                     .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            combatantToRemove = combatant.id
+                        } label: {
+                            Label("Remove", systemImage: "trash")
+                        }
+                    }
                 }
                 .listStyle(.plain)
+            }
+        }
+        .alert("Remove Combatant?", isPresented: Binding(
+            get: { combatantToRemove != nil },
+            set: { if !$0 { combatantToRemove = nil } }
+        )) {
+            Button("Remove", role: .destructive) {
+                if let id = combatantToRemove {
+                    manager.removeCombatant(id: id)
+                }
+                combatantToRemove = nil
+            }
+            Button("Cancel", role: .cancel) {
+                combatantToRemove = nil
+            }
+        } message: {
+            if let id = combatantToRemove,
+               let name = manager.encounter.combatants.first(where: { $0.id == id })?.name {
+                Text("\(name) will be removed from the encounter.")
             }
         }
     }

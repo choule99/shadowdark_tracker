@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 struct DicePoolRequest: Equatable {
@@ -12,6 +13,8 @@ final class EncounterManager {
     var encounter: Encounter = Encounter()
     var selectedCombatantID: UUID?
     var pendingDicePoolRequest: DicePoolRequest?
+    private(set) var needsAutoSave = false
+    let stateDidChange = PassthroughSubject<Void, Never>()
 
     var selectedCombatant: Combatant? {
         guard let id = selectedCombatantID else { return nil }
@@ -54,6 +57,12 @@ final class EncounterManager {
             mode: mode
         )
         encounter.rollLog.insert(entry, at: 0)
+        markDirty()
+    }
+
+    private func markDirty() {
+        needsAutoSave = true
+        stateDidChange.send()
     }
 
     // MARK: - Naming
@@ -109,6 +118,7 @@ final class EncounterManager {
         guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatant.id }) else { return }
         encounter.combatants[idx] = combatant
         encounter.modifiedAt = Date()
+        markDirty()
     }
 
     // MARK: - Party & Template
@@ -170,6 +180,7 @@ final class EncounterManager {
         guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
         encounter.combatants[idx].initiative = value
         encounter.modifiedAt = Date()
+        markDirty()
     }
 
     func startCombat() {
@@ -461,6 +472,26 @@ final class EncounterManager {
         encounter.modifiedAt = Date()
     }
 
+    // MARK: - Auto-Save
+
+    private static let maxAutoSaveLogEntries = 100
+
+    func autoSave() {
+        guard needsAutoSave else { return }
+        var copy = encounter
+        if copy.rollLog.count > Self.maxAutoSaveLogEntries {
+            copy.rollLog = Array(copy.rollLog.prefix(Self.maxAutoSaveLogEntries))
+        }
+        FileService.autoSaveEncounter(copy)
+        needsAutoSave = false
+    }
+
+    func loadAutoSavedEncounter() {
+        guard let loaded = FileService.loadAutoSave() else { return }
+        encounter = loaded
+        selectedCombatantID = encounter.activeCombatantID ?? encounter.combatants.first?.id
+    }
+
     // MARK: - Save/Load
 
     @MainActor func saveEncounter() {
@@ -512,5 +543,7 @@ final class EncounterManager {
     func newEncounter() {
         encounter = Encounter()
         selectedCombatantID = nil
+        needsAutoSave = false
+        FileService.removeAutoSave()
     }
 }

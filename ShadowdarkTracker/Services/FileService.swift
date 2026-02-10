@@ -77,6 +77,27 @@ enum FileService {
         return count
     }
 
+    // MARK: - Auto-Save
+
+    static var autoSaveURL: URL {
+        baseDirectory.appendingPathComponent("autosave.sdenc")
+    }
+
+    static func autoSaveEncounter(_ encounter: Encounter) {
+        ensureDirectories()
+        guard let data = try? encoder.encode(encounter) else { return }
+        try? data.write(to: autoSaveURL)
+    }
+
+    static func loadAutoSave() -> Encounter? {
+        guard let data = try? Data(contentsOf: autoSaveURL) else { return nil }
+        return try? decoder.decode(Encounter.self, from: data)
+    }
+
+    static func removeAutoSave() {
+        try? FileManager.default.removeItem(at: autoSaveURL)
+    }
+
     // MARK: - Generic
 
     static func encode<T: Encodable>(_ value: T) throws -> Data {
