@@ -8,6 +8,7 @@ struct SpellsSection: View {
     @State private var newSpellDC = 11
     @State private var newSpellRange: SpellRange = .near
     @State private var newSpellDesc = ""
+    @State private var rollResult: RollResult?
 
     var body: some View {
         Section("Spells (\(character.spells.count))") {
@@ -41,6 +42,10 @@ struct SpellsSection: View {
                             .font(AppFont.small)
                             .foregroundStyle(.secondary)
                     }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if spell.dc > 0 { rollSpellCheck(spell) }
                 }
             }
             .onDelete { indices in
@@ -82,5 +87,54 @@ struct SpellsSection: View {
             }
             .font(AppFont.body)
         }
+        .sheet(item: $rollResult) { result in
+            RollResultSheet(result: result)
+        }
+    }
+
+    private func rollSpellCheck(_ spell: Spell) {
+        let check = DiceRoller.rollD20(modifier: 0)
+        let succeeded = check.total >= spell.dc
+        var rolls: [RollDetail] = []
+
+        rolls.append(RollDetail(
+            label: "Spell Check (DC \(spell.dc))",
+            diceValues: check.values,
+            modifier: 0,
+            total: check.total,
+            isNat20: check.isNat20,
+            isNat1: check.isNat1,
+            succeeded: succeeded
+        ))
+
+        if succeeded {
+            for effect in spell.effects where effect.trigger == .onSuccess {
+                let effectRoll = DiceRoller.roll(effect.dice)
+                rolls.append(RollDetail(
+                    label: effect.name,
+                    diceValues: effectRoll.values,
+                    modifier: effect.dice.modifier,
+                    total: effectRoll.total,
+                    isNat20: false,
+                    isNat1: false,
+                    succeeded: nil
+                ))
+            }
+        } else {
+            for effect in spell.effects where effect.trigger == .onFailure {
+                let effectRoll = DiceRoller.roll(effect.dice)
+                rolls.append(RollDetail(
+                    label: effect.name,
+                    diceValues: effectRoll.values,
+                    modifier: effect.dice.modifier,
+                    total: effectRoll.total,
+                    isNat20: false,
+                    isNat1: false,
+                    succeeded: nil
+                ))
+            }
+        }
+
+        rollResult = RollResult(title: spell.name, rolls: rolls)
     }
 }

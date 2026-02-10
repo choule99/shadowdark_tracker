@@ -6,6 +6,7 @@ struct CombatSection: View {
     @State private var newAttackName = ""
     @State private var newAttackBonus = 0
     @State private var newAttackDamage = "1d6"
+    @State private var rollResult: RollResult?
 
     var body: some View {
         Section("Combat") {
@@ -88,6 +89,8 @@ struct CombatSection: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .contentShape(Rectangle())
+                    .onTapGesture { rollAttack(attack) }
                 }
                 .onDelete { indices in
                     character.attacks.remove(atOffsets: indices)
@@ -116,5 +119,43 @@ struct CombatSection: View {
             }
             .font(AppFont.body)
         }
+        .sheet(item: $rollResult) { result in
+            RollResultSheet(result: result)
+        }
+    }
+
+    private func rollAttack(_ attack: Attack) {
+        let hit = DiceRoller.rollD20(modifier: attack.attackBonus)
+        var rolls: [RollDetail] = []
+
+        rolls.append(RollDetail(
+            label: "To Hit",
+            diceValues: hit.values,
+            modifier: attack.attackBonus,
+            total: hit.total,
+            isNat20: hit.isNat20,
+            isNat1: hit.isNat1,
+            succeeded: nil
+        ))
+
+        let damageExpr: DiceExpression
+        if hit.isNat20 {
+            damageExpr = DiceExpression(count: attack.damage.count * 2, sides: attack.damage.sides, modifier: attack.damage.modifier)
+        } else {
+            damageExpr = attack.damage
+        }
+        let dmg = DiceRoller.roll(damageExpr)
+
+        rolls.append(RollDetail(
+            label: hit.isNat20 ? "Damage (CRIT)" : "Damage",
+            diceValues: dmg.values,
+            modifier: damageExpr.modifier,
+            total: dmg.total,
+            isNat20: false,
+            isNat1: false,
+            succeeded: nil
+        ))
+
+        rollResult = RollResult(title: attack.name, rolls: rolls)
     }
 }
