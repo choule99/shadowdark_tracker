@@ -1,30 +1,220 @@
 import SwiftUI
+import Combine
 import ShadowdarkKit
+
+enum ActiveSheet: Identifiable {
+    case abilityCheck(label: String, modifier: Int)
+    case rollAttack(Attack)
+    case editAttack(Attack)
+    case addTalent
+    case editTalent(Talent)
+    case rollTalent(result: RollResult, dice: DiceExpression)
+    case addSpell
+    case editSpell(Spell)
+    case castSpell(spell: Spell, modifier: Int, abilityLabel: String?)
+    case addGear
+    case editGear(GearItem)
+
+    var id: String {
+        switch self {
+        case .abilityCheck(let label, _): "abilityCheck-\(label)"
+        case .rollAttack(let a): "rollAttack-\(a.id)"
+        case .editAttack(let a): "editAttack-\(a.id)"
+        case .addTalent: "addTalent"
+        case .editTalent(let t): "editTalent-\(t.id)"
+        case .rollTalent(let r, _): "rollTalent-\(r.id)"
+        case .addSpell: "addSpell"
+        case .editSpell(let s): "editSpell-\(s.id)"
+        case .castSpell(let s, _, _): "castSpell-\(s.id)"
+        case .addGear: "addGear"
+        case .editGear(let g): "editGear-\(g.id)"
+        }
+    }
+}
+
+private final class ThrottledSaver {
+    let subject = PassthroughSubject<Void, Never>()
+    var cancellable: AnyCancellable?
+    var saveAction: (() -> Void)?
+}
 
 struct CharacterSheetView: View {
     @Environment(CharacterStore.self) private var store
     @State private var character: PlayerCharacter
+    @State private var activeSheet: ActiveSheet?
+    @State private var rollLogSaver = ThrottledSaver()
+    @State private var selectedTab = 0
 
     init(character: PlayerCharacter) {
         _character = State(initialValue: character)
     }
 
+    private var characterExcludingRollLog: PlayerCharacter {
+        var c = character
+        c.rollLog = []
+        return c
+    }
+
     var body: some View {
-        Form {
-            IdentitySection(character: $character)
-            AbilityScoresSection(character: $character)
-            CombatSection(character: $character)
-            SpellsSection(character: $character)
-            TalentsSection(character: $character)
-            GearSection(character: $character)
-            LanguagesSection(character: $character)
+        TabView(selection: $selectedTab) {
+            Tab("Character", systemImage: "person.fill", value: 0) {
+                Form {
+                    IdentitySection(character: $character)
+                    AbilityScoresSection(character: $character, activeSheet: $activeSheet)
+                    LanguagesSection(character: $character)
+                }
+            }
+            Tab("Combat", systemImage: "shield.fill", value: 1) {
+                Form {
+                    CombatSection(character: $character)
+                    AttacksSection(character: $character, activeSheet: $activeSheet)
+                }
+            }
+            Tab("Powers", systemImage: "sparkles", value: 2) {
+                Form {
+                    TalentsSection(character: $character, activeSheet: $activeSheet)
+                    SpellsSection(character: $character, activeSheet: $activeSheet)
+                }
+            }
+            Tab("Gear", systemImage: "backpack.fill", value: 3) {
+                Form {
+                    GearSection(character: $character, activeSheet: $activeSheet)
+                }
+            }
+            Tab("History", systemImage: "clock.arrow.circlepath", value: 4) {
+                RollLogSection(rollLog: $character.rollLog)
+            }
         }
         .navigationTitle(character.name)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onChange(of: character) {
+        .toolbar {
+            if selectedTab == 4 && !character.rollLog.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        character.rollLog.removeAll()
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                }
+            }
+        }
+        .onAppear {
+            rollLogSaver.cancellable = rollLogSaver.subject
+                .throttle(for: .seconds(5), scheduler: RunLoop.main, latest: true)
+                .sink { [rollLogSaver] in
+                    rollLogSaver.saveAction?()
+                }
+        }
+        .onDisappear {
+            rollLogSaver.saveAction?()
+        }
+        .onChange(of: characterExcludingRollLog) {
             store.updateCharacter(character)
+        }
+        .onChange(of: character.rollLog) {
+            rollLogSaver.saveAction = { [character, store] in
+                store.updateCharacter(character)
+            }
+            rollLogSaver.subject.send()
+        }
+        .sheet(item: $activeSheet) { sheet in
+            sheetContent(sheet)
+        }
+    }
+
+    private func consumeLuck() {
+        character.hasLuckToken = false
+    }
+
+    private func logRoll(_ result: RollResult) {
+        let entry = RollLogEntry(
+            title: result.title,
+            rolls: result.rolls.map { detail in
+                RollDetailEntry(
+                    label: detail.label,
+                    diceValues: detail.diceValues,
+                    modifier: detail.modifier,
+                    total: detail.total,
+                    isNat20: detail.isNat20,
+                    isNat1: detail.isNat1,
+                    succeeded: detail.succeeded,
+                    mode: detail.mode
+                )
+            }
+        )
+        character.rollLog.insert(entry, at: 0)
+        if character.rollLog.count > 50 {
+            character.rollLog = Array(character.rollLog.prefix(50))
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: ActiveSheet) -> some View {
+        switch sheet {
+        case .abilityCheck(let label, let modifier):
+            AbilityCheckSheet(label: label, modifier: modifier, onRoll: logRoll, hasLuckToken: character.hasLuckToken, onUseLuck: consumeLuck)
+        case .rollAttack(let attack):
+            AttackRollSheet(attack: attack, onRoll: logRoll, hasLuckToken: character.hasLuckToken, onUseLuck: consumeLuck)
+        case .editAttack(let attack):
+            EditAttackSheet(attack: attack) { updated in
+                if let idx = character.attacks.firstIndex(where: { $0.id == updated.id }) {
+                    character.attacks[idx] = updated
+                }
+            }
+        case .addTalent:
+            AddTalentSheet { talent in
+                character.talents.append(talent)
+            }
+        case .editTalent(let talent):
+            EditTalentSheet(talent: talent) { updated in
+                if let idx = character.talents.firstIndex(where: { $0.id == updated.id }) {
+                    character.talents[idx] = updated
+                }
+            }
+        case .rollTalent(let result, let dice):
+            RollResultSheet(
+                result: result,
+                onRoll: logRoll,
+                hasLuckToken: character.hasLuckToken,
+                onUseLuck: consumeLuck,
+                reroll: {
+                    let roll = DiceRoller.roll(dice)
+                    let detail = RollDetail(
+                        label: dice.description,
+                        diceValues: roll.values,
+                        modifier: dice.modifier,
+                        total: roll.total,
+                        isNat20: false,
+                        isNat1: false,
+                        succeeded: nil
+                    )
+                    return RollResult(title: result.title, rolls: [detail])
+                }
+            )
+        case .addSpell:
+            AddSpellSheet { spell in
+                character.spells.append(spell)
+            }
+        case .editSpell(let spell):
+            EditSpellSheet(spell: spell) { updated in
+                if let idx = character.spells.firstIndex(where: { $0.id == updated.id }) {
+                    character.spells[idx] = updated
+                }
+            }
+        case .castSpell(let spell, let modifier, let abilityLabel):
+            SpellCastSheet(spell: spell, baseModifier: modifier, abilityLabel: abilityLabel, onRoll: logRoll, hasLuckToken: character.hasLuckToken, onUseLuck: consumeLuck)
+        case .addGear:
+            AddGearItemSheet { item in
+                character.gear.append(item)
+            }
+        case .editGear(let item):
+            EditGearItemSheet(item: item) { updated in
+                if let idx = character.gear.firstIndex(where: { $0.id == updated.id }) {
+                    character.gear[idx] = updated
+                }
+            }
         }
     }
 }

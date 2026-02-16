@@ -3,10 +3,7 @@ import ShadowdarkKit
 
 struct CombatSection: View {
     @Binding var character: PlayerCharacter
-    @State private var newAttackName = ""
-    @State private var newAttackBonus = 0
-    @State private var newAttackDamage = "1d6"
-    @State private var rollResult: RollResult?
+    @State private var hpDelta = 1
 
     var body: some View {
         Section("Combat") {
@@ -25,6 +22,21 @@ struct CombatSection: View {
                     .frame(width: 50)
                     .multilineTextAlignment(.center)
             }
+
+            HStack {
+                Stepper("\(hpDelta)", value: $hpDelta, in: 1...999)
+                    .font(AppFont.mono)
+                Button("Heal") {
+                    character.currentHP = min(character.currentHP + hpDelta, character.maxHP)
+                }
+                .font(AppFont.body)
+                Button("Damage") {
+                    character.currentHP = max(character.currentHP - hpDelta, 0)
+                }
+                .font(AppFont.body)
+                .foregroundStyle(.red)
+            }
+            .buttonStyle(.borderless)
 
             HStack {
                 Text("AC").font(AppFont.label)
@@ -74,28 +86,46 @@ struct CombatSection: View {
                 .font(AppFont.body)
             }
             .font(AppFont.body)
+        }
+    }
+}
 
-            // Attacks
-            DisclosureGroup("Attacks (\(character.attacks.count))") {
-                ForEach(character.attacks) { attack in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(attack.name).font(AppFont.bodyBold)
-                        HStack {
-                            Text("+\(attack.attackBonus) to hit")
-                                .font(AppFont.monoSmall)
-                                .foregroundStyle(.secondary)
-                            Text(attack.damage.description)
-                                .font(AppFont.monoSmall)
-                                .foregroundStyle(.secondary)
-                        }
+struct AttacksSection: View {
+    @Binding var character: PlayerCharacter
+    @Binding var activeSheet: ActiveSheet?
+    @State private var isEditing = false
+    @State private var newAttackName = ""
+    @State private var newAttackBonus = 0
+    @State private var newAttackDamage = "1d6"
+
+    var body: some View {
+        Section {
+            ForEach(character.attacks) { attack in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(attack.name).font(AppFont.bodyBold)
+                    HStack {
+                        Text("+\(attack.attackBonus) to hit")
+                            .font(AppFont.monoSmall)
+                            .foregroundStyle(.secondary)
+                        Text(attack.damage.description)
+                            .font(AppFont.monoSmall)
+                            .foregroundStyle(.secondary)
                     }
-                    .contentShape(Rectangle())
-                    .onTapGesture { rollAttack(attack) }
                 }
-                .onDelete { indices in
-                    character.attacks.remove(atOffsets: indices)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isEditing {
+                        activeSheet = .editAttack(attack)
+                    } else {
+                        activeSheet = .rollAttack(attack)
+                    }
                 }
+            }
+            .onDelete { indices in
+                if isEditing { character.attacks.remove(atOffsets: indices) }
+            }
 
+            if isEditing {
                 HStack {
                     TextField("Name", text: $newAttackName)
                         .font(AppFont.body)
@@ -116,33 +146,207 @@ struct CombatSection: View {
                     }
                     .disabled(newAttackName.isEmpty)
                 }
+                .buttonStyle(.borderless)
             }
-            .font(AppFont.body)
-        }
-        .sheet(item: $rollResult) { result in
-            RollResultSheet(result: result)
+        } header: {
+            HStack {
+                Text("Attacks (\(character.attacks.count))")
+                Spacer()
+                Button(isEditing ? "Done" : "Edit") {
+                    isEditing.toggle()
+                }
+                .font(AppFont.body)
+                .textCase(nil)
+            }
         }
     }
+}
 
-    private func rollAttack(_ attack: Attack) {
-        let hit = DiceRoller.rollD20(modifier: attack.attackBonus)
+struct AttackRollSheet: View {
+    let attack: Attack
+    var onRoll: ((RollResult) -> Void)? = nil
+    var hasLuckToken: Bool = false
+    var onUseLuck: (() -> Void)? = nil
+    @Environment(\.dismiss) private var dismiss
+    @State private var rollResult: RollResult?
+    @State private var usedLuck = false
+    @State private var lastMode: RollMode = .normal
+    @State private var damageDice: String
+    @State private var attackBonus: Int
+
+    init(attack: Attack, onRoll: ((RollResult) -> Void)? = nil, hasLuckToken: Bool = false, onUseLuck: (() -> Void)? = nil) {
+        self.attack = attack
+        self.onRoll = onRoll
+        self.hasLuckToken = hasLuckToken
+        self.onUseLuck = onUseLuck
+        _damageDice = State(initialValue: attack.damage.description)
+        _attackBonus = State(initialValue: attack.attackBonus)
+    }
+
+    private var parsedDamage: DiceExpression? {
+        DiceParser.parse(damageDice)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                Text(attack.name)
+                    .font(AppFont.title)
+
+                if let result = rollResult {
+                    ForEach(Array(result.rolls.enumerated()), id: \.offset) { _, detail in
+                        rollDetailView(detail)
+                    }
+                    if hasLuckToken && !usedLuck {
+                        Button {
+                            usedLuck = true
+                            onUseLuck?()
+                            roll(mode: lastMode)
+                        } label: {
+                            Label("Re-roll (Luck)", systemImage: "clover")
+                                .font(AppFont.body)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.orange)
+                    }
+                } else {
+                    HStack {
+                        Text("To Hit")
+                            .font(AppFont.label)
+                        Spacer()
+                        Stepper(attackBonus >= 0 ? "+\(attackBonus)" : "\(attackBonus)", value: $attackBonus, in: -10...30)
+                            .font(AppFont.mono)
+                    }
+                    .padding(.horizontal)
+
+                    HStack {
+                        Text("Damage")
+                            .font(AppFont.label)
+                        Spacer()
+                        TextField("e.g. 1d8+2", text: $damageDice)
+                            .font(AppFont.mono)
+                            .frame(width: 100)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .padding(.horizontal)
+
+                    Divider()
+
+                    Button { roll(mode: .normal) } label: {
+                        Text("Normal")
+                            .font(AppFont.body)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(parsedDamage == nil)
+
+                    Button { roll(mode: .advantage) } label: {
+                        Text("Advantage")
+                            .font(AppFont.body)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.green)
+                    .disabled(parsedDamage == nil)
+
+                    Button { roll(mode: .disadvantage) } label: {
+                        Text("Disadvantage")
+                            .font(AppFont.body)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
+                    .disabled(parsedDamage == nil)
+                }
+
+                Spacer()
+            }
+            .padding()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private func rollDetailView(_ detail: RollDetail) -> some View {
+        VStack(spacing: 8) {
+            Text(detail.label)
+                .font(AppFont.label)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 6) {
+                ForEach(Array(detail.diceValues.enumerated()), id: \.offset) { _, value in
+                    Text("\(value)")
+                        .font(AppFont.monoBold)
+                        .frame(width: 36, height: 36)
+                        .background(detail.isNat20 ? .green : detail.isNat1 ? .red : .secondary.opacity(0.2))
+                        .foregroundStyle(detail.isNat20 || detail.isNat1 ? .white : .primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+
+                if detail.modifier != 0 {
+                    Text(detail.modifier > 0 ? "+\(detail.modifier)" : "\(detail.modifier)")
+                        .font(AppFont.mono)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Text("\(detail.total)")
+                .font(.system(size: 32, weight: .bold, design: .monospaced))
+                .foregroundStyle(detail.isNat20 ? .green : detail.isNat1 ? .red : .primary)
+
+            if detail.isNat20 {
+                Text("NAT 20!")
+                    .font(AppFont.smallBold)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(.green)
+                    .clipShape(Capsule())
+            } else if detail.isNat1 {
+                Text("NAT 1")
+                    .font(AppFont.smallBold)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(.red)
+                    .clipShape(Capsule())
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(.quaternary.opacity(0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func roll(mode: RollMode) {
+        lastMode = mode
+        let hit = DiceRoller.rollD20(modifier: attackBonus, mode: mode)
         var rolls: [RollDetail] = []
 
-        rolls.append(RollDetail(
+        var toHit = RollDetail(
             label: "To Hit",
             diceValues: hit.values,
-            modifier: attack.attackBonus,
+            modifier: attackBonus,
             total: hit.total,
             isNat20: hit.isNat20,
             isNat1: hit.isNat1,
             succeeded: nil
-        ))
+        )
+        toHit.mode = mode
+        rolls.append(toHit)
 
+        let baseDamage = parsedDamage ?? attack.damage
         let damageExpr: DiceExpression
         if hit.isNat20 {
-            damageExpr = DiceExpression(count: attack.damage.count * 2, sides: attack.damage.sides, modifier: attack.damage.modifier)
+            damageExpr = DiceExpression(count: baseDamage.count * 2, sides: baseDamage.sides, modifier: baseDamage.modifier)
         } else {
-            damageExpr = attack.damage
+            damageExpr = baseDamage
         }
         let dmg = DiceRoller.roll(damageExpr)
 
@@ -156,6 +360,72 @@ struct CombatSection: View {
             succeeded: nil
         ))
 
-        rollResult = RollResult(title: attack.name, rolls: rolls)
+        let result = RollResult(title: attack.name, rolls: rolls)
+        rollResult = result
+        onRoll?(result)
+    }
+}
+
+struct EditAttackSheet: View {
+    let attack: Attack
+    let onSave: (Attack) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var name: String
+    @State private var attackBonus: Int
+    @State private var damageText: String
+
+    init(attack: Attack, onSave: @escaping (Attack) -> Void) {
+        self.attack = attack
+        self.onSave = onSave
+        _name = State(initialValue: attack.name)
+        _attackBonus = State(initialValue: attack.attackBonus)
+        _damageText = State(initialValue: attack.damage.description)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                    .font(AppFont.body)
+                HStack {
+                    Text("Attack Bonus").font(AppFont.label)
+                    Spacer()
+                    TextField("+Hit", value: $attackBonus, format: .number)
+                        .keyboardType(.numberPad)
+                        .font(AppFont.mono)
+                        .frame(width: 60)
+                        .multilineTextAlignment(.trailing)
+                }
+                HStack {
+                    Text("Damage").font(AppFont.label)
+                    Spacer()
+                    TextField("Dice", text: $damageText)
+                        .font(AppFont.mono)
+                        .frame(width: 80)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+            .navigationTitle("Edit Attack")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        guard !name.isEmpty, let dmg = DiceParser.parse(damageText) else { return }
+                        var updated = attack
+                        updated.name = name
+                        updated.attackBonus = attackBonus
+                        updated.damage = dmg
+                        onSave(updated)
+                        dismiss()
+                    }
+                    .disabled(name.isEmpty || DiceParser.parse(damageText) == nil)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

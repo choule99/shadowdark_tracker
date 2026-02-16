@@ -44,7 +44,6 @@ struct TemplateEditorView: View {
     @State private var spells: [Spell] = []
     @State private var newSpellName = ""
     @State private var newSpellTier = 1
-    @State private var newSpellDC = 0
     @State private var newSpellRange: SpellRange = .near
     @State private var newSpellFocus = false
     @State private var newSpellDesc = ""
@@ -257,9 +256,7 @@ struct TemplateEditorView: View {
                                             .clipShape(Capsule())
                                         Text(spell.range.rawValue).font(AppFont.small).foregroundStyle(.secondary)
                                         Text(spell.duration.label).font(AppFont.small).foregroundStyle(.secondary)
-                                        if spell.dc > 0 {
-                                            Text("DC \(spell.dc)").font(AppFont.small).foregroundStyle(.secondary)
-                                        }
+                                        Text("DC \(spell.dc)").font(AppFont.small).foregroundStyle(.secondary)
                                         if spell.requiresFocus {
                                             Text("Focus")
                                                 .font(AppFont.small)
@@ -303,8 +300,7 @@ struct TemplateEditorView: View {
                                 .textFieldStyle(.roundedBorder)
                                 .font(AppFont.mono)
                                 .frame(width: 50)
-                            TextField("DC", value: $newSpellDC, format: .number)
-                                .textFieldStyle(.roundedBorder)
+                            Text("DC \(10 + newSpellTier)")
                                 .font(AppFont.mono)
                                 .frame(width: 50)
                         }
@@ -375,7 +371,6 @@ struct TemplateEditorView: View {
                             spells.append(Spell(
                                 name: newSpellName,
                                 tier: newSpellTier,
-                                dc: newSpellDC,
                                 effects: pendingSpellEffects,
                                 range: newSpellRange,
                                 duration: duration,
@@ -384,7 +379,6 @@ struct TemplateEditorView: View {
                             ))
                             newSpellName = ""
                             newSpellTier = 1
-                            newSpellDC = 0
                             newSpellRange = .near
                             newSpellDurationType = .instant
                             newSpellDurationValue = 1

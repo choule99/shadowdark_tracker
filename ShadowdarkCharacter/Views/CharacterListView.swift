@@ -20,6 +20,7 @@ struct CharacterListView: View {
                 }
             }
             .navigationTitle("Characters")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

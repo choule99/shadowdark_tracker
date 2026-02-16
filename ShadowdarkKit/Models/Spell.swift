@@ -59,18 +59,21 @@ public struct Spell: Codable, Identifiable, Equatable, Sendable {
     public let id: UUID
     public var name: String
     public var tier: Int
-    public var dc: Int
+    public var dc: Int { 10 + tier }
     public var effects: [SpellEffect]
     public var range: SpellRange
     public var duration: SpellDuration
     public var requiresFocus: Bool
     public var description: String
 
+    private enum CodingKeys: String, CodingKey {
+        case id, name, tier, effects, range, duration, requiresFocus, description
+    }
+
     public init(
         id: UUID = UUID(),
         name: String,
         tier: Int = 1,
-        dc: Int = 0,
         effects: [SpellEffect] = [],
         range: SpellRange = .near,
         duration: SpellDuration = .instant,
@@ -80,11 +83,22 @@ public struct Spell: Codable, Identifiable, Equatable, Sendable {
         self.id = id
         self.name = name
         self.tier = max(1, min(5, tier))
-        self.dc = dc
         self.effects = effects
         self.range = range
         self.duration = duration
         self.requiresFocus = requiresFocus
         self.description = description
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        tier = try container.decodeIfPresent(Int.self, forKey: .tier) ?? 1
+        effects = try container.decodeIfPresent([SpellEffect].self, forKey: .effects) ?? []
+        range = try container.decodeIfPresent(SpellRange.self, forKey: .range) ?? .near
+        duration = try container.decodeIfPresent(SpellDuration.self, forKey: .duration) ?? .instant
+        requiresFocus = try container.decodeIfPresent(Bool.self, forKey: .requiresFocus) ?? false
+        description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
     }
 }

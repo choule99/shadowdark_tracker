@@ -293,11 +293,9 @@ private struct SpellRowView: View {
                 Text(spell.duration.label)
                     .font(AppFont.label)
                     .foregroundStyle(.secondary)
-                if spell.dc > 0 {
-                    Text("DC \(spell.dc)")
-                        .font(AppFont.label)
-                        .foregroundStyle(.secondary)
-                }
+                Text("DC \(spell.dc)")
+                    .font(AppFont.label)
+                    .foregroundStyle(.secondary)
             }
             if !spell.effects.isEmpty {
                 HStack(spacing: 8) {

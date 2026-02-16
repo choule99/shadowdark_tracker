@@ -3,7 +3,7 @@ import ShadowdarkKit
 
 struct LanguagesSection: View {
     @Binding var character: PlayerCharacter
-    @State private var newLanguage = ""
+    @State private var showingAddSheet = false
 
     var body: some View {
         Section("Languages") {
@@ -14,16 +14,45 @@ struct LanguagesSection: View {
                 character.languages.remove(atOffsets: indices)
             }
 
-            HStack {
-                TextField("Language", text: $newLanguage).font(AppFont.body)
-                Button("Add") {
-                    let trimmed = newLanguage.trimmingCharacters(in: .whitespaces)
-                    guard !trimmed.isEmpty else { return }
-                    character.languages.append(trimmed)
-                    newLanguage = ""
-                }
-                .disabled(newLanguage.trimmingCharacters(in: .whitespaces).isEmpty)
+            Button("Add Language") { showingAddSheet = true }
+                .font(AppFont.body)
+        }
+        .sheet(isPresented: $showingAddSheet) {
+            AddLanguageSheet { language in
+                character.languages.append(language)
             }
         }
+    }
+}
+
+private struct AddLanguageSheet: View {
+    let onAdd: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Language", text: $name)
+                    .font(AppFont.body)
+            }
+            .navigationTitle("Add Language")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        let trimmed = name.trimmingCharacters(in: .whitespaces)
+                        guard !trimmed.isEmpty else { return }
+                        onAdd(trimmed)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

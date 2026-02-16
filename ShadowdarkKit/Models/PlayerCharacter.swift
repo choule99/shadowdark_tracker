@@ -33,6 +33,9 @@ public struct PlayerCharacter: Codable, Identifiable, Equatable, Sendable {
     public var gear: [GearItem]
     public var money: Money
 
+    // Roll history
+    public var rollLog: [RollLogEntry]
+
     // Metadata
     public var createdAt: Date
     public var modifiedAt: Date
@@ -61,6 +64,7 @@ public struct PlayerCharacter: Codable, Identifiable, Equatable, Sendable {
         movements: [MovementMode] = [],
         gear: [GearItem] = [],
         money: Money = Money(),
+        rollLog: [RollLogEntry] = [],
         createdAt: Date = Date(),
         modifiedAt: Date = Date()
     ) {
@@ -87,8 +91,39 @@ public struct PlayerCharacter: Codable, Identifiable, Equatable, Sendable {
         self.movements = movements
         self.gear = gear
         self.money = money
+        self.rollLog = rollLog
         self.createdAt = createdAt
         self.modifiedAt = modifiedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        ancestry = try container.decode(Ancestry.self, forKey: .ancestry)
+        characterClass = try container.decode(CharacterClass.self, forKey: .characterClass)
+        level = try container.decode(Int.self, forKey: .level)
+        xp = try container.decode(Int.self, forKey: .xp)
+        title = try container.decode(String.self, forKey: .title)
+        alignment = try container.decode(Alignment.self, forKey: .alignment)
+        background = try container.decode(String.self, forKey: .background)
+        deity = try container.decode(String.self, forKey: .deity)
+        languages = try container.decode([String].self, forKey: .languages)
+        abilityScores = try container.decode(AbilityScores.self, forKey: .abilityScores)
+        maxHP = try container.decode(Int.self, forKey: .maxHP)
+        currentHP = try container.decode(Int.self, forKey: .currentHP)
+        ac = try container.decode(Int.self, forKey: .ac)
+        attacks = try container.decode([Attack].self, forKey: .attacks)
+        spells = try container.decode([Spell].self, forKey: .spells)
+        talents = try container.decode([Talent].self, forKey: .talents)
+        conditions = try container.decode(Set<Condition>.self, forKey: .conditions)
+        hasLuckToken = try container.decode(Bool.self, forKey: .hasLuckToken)
+        movements = try container.decode([MovementMode].self, forKey: .movements)
+        gear = try container.decode([GearItem].self, forKey: .gear)
+        money = try container.decode(Money.self, forKey: .money)
+        rollLog = try container.decodeIfPresent([RollLogEntry].self, forKey: .rollLog) ?? []
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
     }
 
     public var totalGearSlots: Int {

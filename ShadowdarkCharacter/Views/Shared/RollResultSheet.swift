@@ -9,6 +9,7 @@ struct RollDetail {
     let isNat20: Bool
     let isNat1: Bool
     let succeeded: Bool?
+    var mode: RollMode?
 }
 
 struct RollResult: Identifiable {
@@ -18,8 +19,21 @@ struct RollResult: Identifiable {
 }
 
 struct RollResultSheet: View {
-    let result: RollResult
+    @State private var result: RollResult
+    var onRoll: ((RollResult) -> Void)? = nil
+    var hasLuckToken: Bool = false
+    var onUseLuck: (() -> Void)? = nil
+    var reroll: (() -> RollResult)? = nil
     @Environment(\.dismiss) private var dismiss
+    @State private var usedLuck = false
+
+    init(result: RollResult, onRoll: ((RollResult) -> Void)? = nil, hasLuckToken: Bool = false, onUseLuck: (() -> Void)? = nil, reroll: (() -> RollResult)? = nil) {
+        _result = State(initialValue: result)
+        self.onRoll = onRoll
+        self.hasLuckToken = hasLuckToken
+        self.onUseLuck = onUseLuck
+        self.reroll = reroll
+    }
 
     var body: some View {
         NavigationStack {
@@ -31,6 +45,22 @@ struct RollResultSheet: View {
                     rollDetailView(detail)
                 }
 
+                if hasLuckToken && !usedLuck, reroll != nil {
+                    Button {
+                        usedLuck = true
+                        onUseLuck?()
+                        let newResult = reroll!()
+                        result = newResult
+                        onRoll?(newResult)
+                    } label: {
+                        Label("Re-roll (Luck)", systemImage: "clover")
+                            .font(AppFont.body)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.orange)
+                }
+
                 Spacer()
             }
             .padding()
@@ -40,6 +70,7 @@ struct RollResultSheet: View {
                 }
             }
         }
+        .onAppear { onRoll?(result) }
         .presentationDetents([.medium])
     }
 
