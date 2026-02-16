@@ -55,6 +55,15 @@ final class CharacterStore {
         characters.sort { $0.modifiedAt > $1.modifiedAt }
     }
 
+    @discardableResult
+    func importCharacter(from data: Data) throws -> PlayerCharacter {
+        let character = try ShadowdarklingsImporter.importCharacter(from: data)
+        save(character)
+        characters.insert(character, at: 0)
+        selectedCharacterID = character.id
+        return character
+    }
+
     func delete(_ character: PlayerCharacter) {
         let url = directory.appendingPathComponent("\(character.id.uuidString).sdchar")
         try? FileManager.default.removeItem(at: url)

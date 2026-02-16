@@ -1,8 +1,11 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import ShadowdarkKit
 
 struct CharacterListView: View {
     @Environment(CharacterStore.self) private var store
+    @State private var showingImporter = false
+    @State private var importError: String?
 
     var body: some View {
         @Bindable var store = store
@@ -23,11 +26,51 @@ struct CharacterListView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        _ = store.createCharacter()
-                    } label: {
-                        Image(systemName: "plus")
+                    HStack(spacing: 12) {
+                        Button {
+                            showingImporter = true
+                        } label: {
+                            Image(systemName: "square.and.arrow.down")
+                        }
+                        Button {
+                            _ = store.createCharacter()
+                        } label: {
+                            Image(systemName: "plus")
+                        }
                     }
+                }
+            }
+            .fileImporter(
+                isPresented: $showingImporter,
+                allowedContentTypes: [UTType.json],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    do {
+                        guard url.startAccessingSecurityScopedResource() else {
+                            importError = "Unable to access the selected file."
+                            return
+                        }
+                        defer { url.stopAccessingSecurityScopedResource() }
+                        let data = try Data(contentsOf: url)
+                        try store.importCharacter(from: data)
+                    } catch {
+                        importError = error.localizedDescription
+                    }
+                case .failure(let error):
+                    importError = error.localizedDescription
+                }
+            }
+            .alert("Import Failed", isPresented: Binding(
+                get: { importError != nil },
+                set: { if !$0 { importError = nil } }
+            )) {
+                Button("OK") { importError = nil }
+            } message: {
+                if let error = importError {
+                    Text(error)
                 }
             }
             .overlay {

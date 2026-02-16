@@ -17,6 +17,16 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.shadowdark.ShadowdarkKit
       GENERATE_INFOPLIST_FILE: YES
+  ShadowdarkKitTests:
+    type: bundle.unit-test
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - ShadowdarkKitTests
+    dependencies:
+      - target: ShadowdarkKit
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.shadowdark.ShadowdarkKitTests
+      GENERATE_INFOPLIST_FILE: YES
   ShadowdarkTracker:
     type: application
     platform: macOS
