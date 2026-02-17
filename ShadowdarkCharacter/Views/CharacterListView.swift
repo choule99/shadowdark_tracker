@@ -9,22 +9,28 @@ struct CharacterListView: View {
     @State private var importError: String?
 
     var body: some View {
-        @Bindable var store = store
-        NavigationSplitView {
-            List(store.characters, selection: $store.selectedCharacterID) { character in
-                NavigationLink(value: character.id) {
-                    CharacterRowView(character: character)
-                }
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) {
-                        store.delete(character)
-                    } label: {
-                        Label("Delete", systemSymbol: .trash)
+        NavigationStack {
+            List {
+                ForEach(store.characters) { character in
+                    NavigationLink(value: character.id) {
+                        CharacterRowView(character: character)
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            store.delete(character)
+                        } label: {
+                            Label("Delete", systemSymbol: .trash)
+                        }
                     }
                 }
             }
             .navigationTitle("Characters")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: UUID.self) { id in
+                if let index = store.characters.firstIndex(where: { $0.id == id }) {
+                    CharacterSheetView(character: store.characters[index])
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     HStack(spacing: 12) {
@@ -82,18 +88,6 @@ struct CharacterListView: View {
                         description: Text("Tap + to create your first character.")
                     )
                 }
-            }
-        } detail: {
-            if let id = store.selectedCharacterID,
-               let index = store.characters.firstIndex(where: { $0.id == id }) {
-                CharacterSheetView(character: store.characters[index])
-                    .id(id)
-            } else {
-                ContentUnavailableView(
-                    "Select a Character",
-                    systemImage: SFSymbol.personCropCircle.rawValue,
-                    description: Text("Choose a character from the sidebar or create a new one.")
-                )
             }
         }
     }

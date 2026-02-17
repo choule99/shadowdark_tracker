@@ -96,6 +96,7 @@ struct CharacterSheetView: View {
                 RollLogSection(rollLog: $character.rollLog)
             }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .navigationTitle(character.name)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
