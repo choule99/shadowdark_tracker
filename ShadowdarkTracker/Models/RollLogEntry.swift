@@ -34,6 +34,7 @@ enum CombatLogEvent: Codable, Equatable, Sendable {
 
     // Mishaps
     case lightMishap(LightMishap)
+    case wizardMishap(tier: WizardMishapTier, mishaps: [WizardMishap], isDevastation: Bool)
 
     // Spell effects
     case spellEffect(name: String, total: Int, isCritical: Bool)

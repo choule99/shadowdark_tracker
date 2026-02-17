@@ -24,6 +24,7 @@ struct CombatLogEntryView: View {
         case .luckTokenAwarded: "star.circle.fill"
         case .luckTokenUsed: "star.circle"
         case .lightMishap: "flame"
+        case .wizardMishap: "wand.and.stars.inverse"
         case .spellEffect: "wand.and.stars"
         case .abilityUsed: "sparkles"
         case .abilityRoll: "sparkles"
@@ -53,6 +54,7 @@ struct CombatLogEntryView: View {
         case .luckTokenAwarded: .yellow
         case .luckTokenUsed: .yellow
         case .lightMishap: .orange
+        case .wizardMishap(_, _, let isDevastation): isDevastation ? .red : .purple
         case .spellEffect(_, _, let isCritical): isCritical ? .yellow : .purple
         case .abilityUsed: .cyan
         case .abilityRoll(_, _, let isCritical): isCritical ? .yellow : .cyan

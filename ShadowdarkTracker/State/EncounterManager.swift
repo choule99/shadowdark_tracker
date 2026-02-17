@@ -357,6 +357,27 @@ final class EncounterManager {
         log(desc, event: .lightMishap(mishap), diceValues: [result.value], total: result.value)
     }
 
+    // MARK: - Wizard Mishap
+
+    func rollWizardMishap(tier: WizardMishapTier) {
+        let result = WizardMishap.roll(tier: tier)
+        var desc: String
+        if result.isDevastation {
+            let diceStr = result.diceValues.map(String.init).joined(separator: ", ")
+            desc = "Wizard Mishap \(tier.label) (d12: \(diceStr)) — Devastation!"
+            for mishap in result.mishaps {
+                desc += "\n  \(mishap.title(for: tier)): \(mishap.description(for: tier))"
+            }
+        } else {
+            let mishap = result.mishaps[0]
+            desc = "Wizard Mishap \(tier.label) (d12: \(result.diceValues[0])) — \(mishap.title(for: tier)): \(mishap.description(for: tier))"
+        }
+        log(desc,
+            event: .wizardMishap(tier: tier, mishaps: result.mishaps, isDevastation: result.isDevastation),
+            diceValues: result.diceValues,
+            total: result.diceValues[0])
+    }
+
     // MARK: - Spell Effects
 
     func rollSpellEffect(_ effect: SpellEffect, spellName: String, combatantName: String, isCritical: Bool) {

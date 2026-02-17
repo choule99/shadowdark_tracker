@@ -173,14 +173,22 @@ struct DiceRollerPanel: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Button {
-                    manager.rollLightMishap()
+                Menu {
+                    Button("Light Mishap") {
+                        manager.rollLightMishap()
+                    }
+                    Divider()
+                    ForEach(WizardMishapTier.allCases, id: \.self) { tier in
+                        Button("Wizard \(tier.label)") {
+                            manager.rollWizardMishap(tier: tier)
+                        }
+                    }
                 } label: {
                     Label("Mishap", systemImage: "flame")
                         .font(AppFont.label)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
+                .menuStyle(.borderlessButton)
+                .fixedSize()
             }
         }
         .padding(10)
