@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct PCDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -115,7 +116,7 @@ struct PCDetailView: View {
                 HStack(spacing: 12) {
                     if combatant.hasLuckToken {
                         HStack(spacing: 4) {
-                            Image(systemName: "star.circle.fill")
+                            Image(systemSymbol: .starCircleFill)
                                 .foregroundStyle(.yellow)
                             Text("Luck Token")
                                 .font(AppFont.labelBold)
@@ -130,7 +131,7 @@ struct PCDetailView: View {
                             manager.awardLuckToken(to: combatant.id)
                         } label: {
                             HStack(spacing: 4) {
-                                Image(systemName: "star.circle")
+                                Image(systemSymbol: .starCircle)
                                 Text("Award Luck Token")
                             }
                         }
@@ -146,7 +147,7 @@ struct PCDetailView: View {
                     Button {
                         showConditions.toggle()
                     } label: {
-                        Image(systemName: "plus.circle")
+                        Image(systemSymbol: .plusCircle)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
@@ -196,7 +197,7 @@ struct PCDetailView: View {
                         manager.applyHealing(to: combatant.id, amount: combatant.maxHP - combatant.currentHP)
                         currentHP = maxHP
                     } label: {
-                        Image(systemName: "heart.fill")
+                        Image(systemSymbol: .heartFill)
                     }
                     .controlSize(.large)
                     .tint(.green)

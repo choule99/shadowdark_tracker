@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import SFSafeSymbols
 
 struct TemplateLibraryView: View {
     @Environment(EncounterManager.self) private var manager
@@ -42,7 +43,7 @@ struct TemplateLibraryView: View {
             Divider()
 
             if filtered.isEmpty {
-                ContentUnavailableView("No Templates", systemImage: "doc.text", description: Text("Create reusable monster and NPC stat blocks"))
+                ContentUnavailableView("No Templates", systemImage: SFSymbol.textDocument.rawValue, description: Text("Create reusable monster and NPC stat blocks"))
                     .frame(maxHeight: .infinity)
             } else {
                 List(filtered) { template in
@@ -82,7 +83,7 @@ struct TemplateLibraryView: View {
                         Button(role: .destructive) {
                             templateStore.delete(template)
                         } label: {
-                            Image(systemName: "trash")
+                            Image(systemSymbol: .trash)
                         }
                         .controlSize(.small)
                         .fixedSize()

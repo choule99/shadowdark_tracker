@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct RollDetail {
     let label: String
@@ -53,7 +54,7 @@ struct RollResultSheet: View {
                         result = newResult
                         onRoll?(newResult)
                     } label: {
-                        Label("Re-roll (Luck)", systemImage: "clover")
+                        Label("Re-roll (Luck)", systemSymbol: .sparkles)
                             .font(AppFont.body)
                             .frame(maxWidth: .infinity)
                     }

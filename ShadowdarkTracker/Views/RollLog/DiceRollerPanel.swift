@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct DiceRollerPanel: View {
     @Environment(EncounterManager.self) private var manager
@@ -39,7 +40,7 @@ struct DiceRollerPanel: View {
                     .textFieldStyle(.roundedBorder)
                     .font(AppFont.body)
 
-                Button("Clear", systemImage: "trash") {
+                Button("Clear", systemSymbol: .trash) {
                     label = ""
                     flatModifier = 0
                     mode = .normal
@@ -74,7 +75,7 @@ struct DiceRollerPanel: View {
 
                 Toggle(isOn: $isCritical) {
                     HStack(spacing: 4) {
-                        Image(systemName: "star.fill")
+                        Image(systemSymbol: .starFill)
                             .foregroundStyle(isCritical ? .yellow : .secondary)
                         Text("Critical")
                             .font(AppFont.label)
@@ -116,7 +117,7 @@ struct DiceRollerPanel: View {
                             Button {
                                 removeDice(at: idx)
                             } label: {
-                                Image(systemName: "minus")
+                                Image(systemSymbol: .minus)
                                     .font(AppFont.small)
                             }
                             .buttonStyle(.plain)
@@ -184,7 +185,7 @@ struct DiceRollerPanel: View {
                         }
                     }
                 } label: {
-                    Label("Mishap", systemImage: "flame")
+                    Label("Mishap", systemSymbol: .flame)
                         .font(AppFont.label)
                 }
                 .menuStyle(.borderlessButton)

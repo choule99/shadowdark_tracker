@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct AbilityCheckSheet: View {
     let label: String
@@ -64,7 +65,7 @@ struct AbilityCheckSheet: View {
                             onUseLuck?()
                             roll(mode: lastMode)
                         } label: {
-                            Label("Re-roll (Luck)", systemImage: "clover")
+                            Label("Re-roll (Luck)", systemSymbol: .sparkles)
                                 .font(AppFont.body)
                                 .frame(maxWidth: .infinity)
                         }

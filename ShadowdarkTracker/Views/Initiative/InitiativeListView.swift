@@ -1,4 +1,5 @@
 import SwiftUI
+import SFSafeSymbols
 
 struct InitiativeListView: View {
     @Environment(EncounterManager.self) private var manager
@@ -19,7 +20,7 @@ struct InitiativeListView: View {
                     }
                     isEditingInitiative.toggle()
                 } label: {
-                    Image(systemName: isEditingInitiative ? "checkmark.circle.fill" : "pencil.circle")
+                    Image(systemSymbol: isEditingInitiative ? .checkmarkCircleFill : .pencilCircle)
                 }
                 .foregroundStyle(isEditingInitiative ? .blue : .secondary)
                 .help(isEditingInitiative ? "Done editing initiative" : "Edit initiative scores")
@@ -36,7 +37,7 @@ struct InitiativeListView: View {
                 Button {
                     manager.rollInitiativeForNPCs()
                 } label: {
-                    Image(systemName: "dice")
+                    Image(systemSymbol: .dice)
                 }
                 .help("Roll NPC Initiative")
                 .disabled(manager.encounter.combatants.filter { $0.kind != .pc }.isEmpty)
@@ -44,7 +45,7 @@ struct InitiativeListView: View {
                 Button {
                     manager.startCombat()
                 } label: {
-                    Image(systemName: "flag.checkered")
+                    Image(systemSymbol: .flagPatternCheckered)
                 }
                 .help("Start Combat")
                 .disabled(manager.encounter.combatants.isEmpty || manager.encounter.currentRound > 0)
@@ -52,7 +53,7 @@ struct InitiativeListView: View {
                 Button {
                     manager.nextTurn()
                 } label: {
-                    Image(systemName: "forward")
+                    Image(systemSymbol: .forward)
                 }
                 .help("Next Turn")
                 .disabled(manager.encounter.currentRound == 0)
@@ -60,7 +61,7 @@ struct InitiativeListView: View {
                 Button {
                     combatantToRemove = manager.selectedCombatantID
                 } label: {
-                    Image(systemName: "trash")
+                    Image(systemSymbol: .trash)
                 }
                 .help("Remove selected combatant")
                 .disabled(manager.selectedCombatantID == nil)
@@ -75,7 +76,7 @@ struct InitiativeListView: View {
             Divider()
 
             if manager.encounter.combatants.isEmpty {
-                ContentUnavailableView("No Combatants", systemImage: "person.3", description: Text("Add PCs and monsters to begin"))
+                ContentUnavailableView("No Combatants", systemImage: SFSymbol.person3.rawValue, description: Text("Add PCs and monsters to begin"))
                     .frame(maxHeight: .infinity)
             } else if isEditingInitiative {
                 ScrollView {
@@ -115,7 +116,7 @@ struct InitiativeListView: View {
                         Button(role: .destructive) {
                             combatantToRemove = combatant.id
                         } label: {
-                            Label("Remove", systemImage: "trash")
+                            Label("Remove", systemSymbol: .trash)
                         }
                     }
                 }

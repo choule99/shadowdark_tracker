@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct CharacterListView: View {
     @Environment(CharacterStore.self) private var store
@@ -18,7 +19,7 @@ struct CharacterListView: View {
                     Button(role: .destructive) {
                         store.delete(character)
                     } label: {
-                        Label("Delete", systemImage: "trash")
+                        Label("Delete", systemSymbol: .trash)
                     }
                 }
             }
@@ -30,12 +31,12 @@ struct CharacterListView: View {
                         Button {
                             showingImporter = true
                         } label: {
-                            Image(systemName: "square.and.arrow.down")
+                            Image(systemSymbol: .squareAndArrowDown)
                         }
                         Button {
                             _ = store.createCharacter()
                         } label: {
-                            Image(systemName: "plus")
+                            Image(systemSymbol: .plus)
                         }
                     }
                 }
@@ -77,7 +78,7 @@ struct CharacterListView: View {
                 if store.characters.isEmpty {
                     ContentUnavailableView(
                         "No Characters",
-                        systemImage: "person.slash",
+                        systemImage: SFSymbol.personSlash.rawValue,
                         description: Text("Tap + to create your first character.")
                     )
                 }
@@ -90,7 +91,7 @@ struct CharacterListView: View {
             } else {
                 ContentUnavailableView(
                     "Select a Character",
-                    systemImage: "person.crop.circle",
+                    systemImage: SFSymbol.personCropCircle.rawValue,
                     description: Text("Choose a character from the sidebar or create a new one.")
                 )
             }

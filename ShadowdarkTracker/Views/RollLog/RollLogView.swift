@@ -1,4 +1,5 @@
 import SwiftUI
+import SFSafeSymbols
 
 struct RollLogView: View {
     @Environment(EncounterManager.self) private var manager
@@ -9,7 +10,7 @@ struct RollLogView: View {
                 Text("Combat Log")
                     .font(AppFont.heading)
                 Spacer()
-                Button("Clear", systemImage: "trash") {
+                Button("Clear", systemSymbol: .trash) {
                     manager.encounter.rollLog.removeAll()
                 }
                 .controlSize(.regular)
@@ -21,7 +22,7 @@ struct RollLogView: View {
             Divider()
 
             if manager.encounter.rollLog.isEmpty {
-                ContentUnavailableView("No Activity", systemImage: "scroll", description: Text("Combat actions will appear here"))
+                ContentUnavailableView("No Activity", systemImage: SFSymbol.scroll.rawValue, description: Text("Combat actions will appear here"))
                     .frame(maxHeight: .infinity)
             } else {
                 ScrollView {

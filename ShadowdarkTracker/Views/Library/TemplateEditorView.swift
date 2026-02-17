@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct TemplateEditorView: View {
     @Environment(TemplateStore.self) private var templateStore
@@ -131,7 +132,7 @@ struct TemplateEditorView: View {
                                 Button(role: .destructive) {
                                     attacks.removeAll { $0.id == attack.id }
                                 } label: {
-                                    Image(systemName: "trash").font(AppFont.small)
+                                    Image(systemSymbol: .trash).font(AppFont.small)
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(.secondary)
@@ -195,7 +196,7 @@ struct TemplateEditorView: View {
                                 Button(role: .destructive) {
                                     specialAbilities.removeAll { $0.id == ability.id }
                                 } label: {
-                                    Image(systemName: "trash").font(AppFont.small)
+                                    Image(systemSymbol: .trash).font(AppFont.small)
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(.secondary)
@@ -286,7 +287,7 @@ struct TemplateEditorView: View {
                                 Button(role: .destructive) {
                                     spells.removeAll { $0.id == spell.id }
                                 } label: {
-                                    Image(systemName: "trash").font(AppFont.small)
+                                    Image(systemSymbol: .trash).font(AppFont.small)
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(.secondary)

@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import ShadowdarkKit
+import SFSafeSymbols
 
 enum ActiveSheet: Identifiable {
     case abilityCheck(label: String, modifier: Int)
@@ -14,6 +15,7 @@ enum ActiveSheet: Identifiable {
     case castSpell(spell: Spell, modifier: Int, abilityLabel: String?)
     case addGear
     case editGear(GearItem)
+    case quickRoll
 
     var id: String {
         switch self {
@@ -28,6 +30,7 @@ enum ActiveSheet: Identifiable {
         case .castSpell(let s, _, _): "castSpell-\(s.id)"
         case .addGear: "addGear"
         case .editGear(let g): "editGear-\(g.id)"
+        case .quickRoll: "quickRoll"
         }
     }
 }
@@ -57,31 +60,39 @@ struct CharacterSheetView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab("Character", systemImage: "person.fill", value: 0) {
+            Tab("Character", systemImage: SFSymbol.personFill.rawValue, value: 0) {
                 Form {
                     IdentitySection(character: $character)
                     AbilityScoresSection(character: $character, activeSheet: $activeSheet)
                     LanguagesSection(character: $character)
                 }
             }
-            Tab("Combat", systemImage: "shield.fill", value: 1) {
+            Tab("Combat", systemImage: SFSymbol.shieldFill.rawValue, value: 1) {
                 Form {
                     CombatSection(character: $character)
                     AttacksSection(character: $character, activeSheet: $activeSheet)
+                    Section("Quick Roll") {
+                        Button {
+                            activeSheet = .quickRoll
+                        } label: {
+                            Label("Roll Dice", systemSymbol: .dice)
+                                .font(AppFont.body)
+                        }
+                    }
                 }
             }
-            Tab("Powers", systemImage: "sparkles", value: 2) {
+            Tab("Powers", systemImage: SFSymbol.sparkles.rawValue, value: 2) {
                 Form {
                     TalentsSection(character: $character, activeSheet: $activeSheet)
                     SpellsSection(character: $character, activeSheet: $activeSheet)
                 }
             }
-            Tab("Gear", systemImage: "backpack.fill", value: 3) {
+            Tab("Gear", systemImage: SFSymbol.backpackFill.rawValue, value: 3) {
                 Form {
                     GearSection(character: $character, activeSheet: $activeSheet)
                 }
             }
-            Tab("History", systemImage: "clock.arrow.circlepath", value: 4) {
+            Tab("History", systemImage: SFSymbol.clockArrowCirclepath.rawValue, value: 4) {
                 RollLogSection(rollLog: $character.rollLog)
             }
         }
@@ -95,7 +106,7 @@ struct CharacterSheetView: View {
                     Button(role: .destructive) {
                         character.rollLog.removeAll()
                     } label: {
-                        Image(systemName: "trash")
+                        Image(systemSymbol: .trash)
                     }
                 }
             }
@@ -215,6 +226,8 @@ struct CharacterSheetView: View {
                     character.gear[idx] = updated
                 }
             }
+        case .quickRoll:
+            QuickRollSheet(onRoll: logRoll, hasLuckToken: character.hasLuckToken, onUseLuck: consumeLuck)
         }
     }
 }

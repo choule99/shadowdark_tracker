@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct AttackActionView: View {
     let attack: Attack
@@ -39,7 +40,7 @@ struct AttackActionView: View {
             Button {
                 manager.sendToDicePool(label: "\(attack.name) damage", dice: attack.damage)
             } label: {
-                Image(systemName: "square.and.pencil")
+                Image(systemSymbol: .squareAndPencil)
                     .font(AppFont.label)
             }
             .buttonStyle(.bordered)

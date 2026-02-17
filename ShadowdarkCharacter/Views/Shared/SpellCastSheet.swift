@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct SpellCastSheet: View {
     let spell: Spell
@@ -60,7 +61,7 @@ struct SpellCastSheet: View {
                                 onUseLuck?()
                                 roll(mode: lastMode)
                             } label: {
-                                Label("Re-roll (Luck)", systemImage: "clover")
+                                Label("Re-roll (Luck)", systemSymbol: .sparkles)
                                     .font(AppFont.body)
                                     .frame(maxWidth: .infinity)
                             }

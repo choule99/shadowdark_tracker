@@ -1,4 +1,5 @@
 import SwiftUI
+import SFSafeSymbols
 
 struct ContentView: View {
     @Environment(EncounterManager.self) private var manager
@@ -63,28 +64,28 @@ struct ContentView: View {
                     Button {
                         manager.newEncounter()
                     } label: {
-                        Label("New", systemImage: "doc.badge.plus")
+                        Label("New", systemSymbol: .documentBadgePlus)
                     }
-                    Button("Load Encounter...", systemImage: "internaldrive") {
+                    Button("Load Encounter...", systemSymbol: .internaldrive) {
                         manager.loadEncounter()
                     }
-                    Button("Import Encounters...", systemImage: "archivebox") {
+                    Button("Import Encounters...", systemSymbol: .archivebox) {
                         manager.importEncounters()
                     }
                     Button {
                         manager.saveEncounter()
                     } label: {
-                        Label("Save Encounter", systemImage: "square.and.arrow.down")
+                        Label("Save Encounter", systemSymbol: .squareAndArrowDown)
                     }
                     Divider()
-                    Button("Load Party...", systemImage: "figure.2") { showPartyPicker = true }
-                    Button("Add PC", systemImage: "figure.stand") { showAddPC = true }
+                    Button("Load Party...", systemSymbol: .figure2) { showPartyPicker = true }
+                    Button("Add PC", systemSymbol: .figureStand) { showAddPC = true }
                     Divider()
-                    Button("Template Library...", systemImage: "document.viewfinder") { showTemplateLibrary = true }
-                    Button("Add Monster", systemImage: "hare") { showAddMonster = true }
-                    Button("Add NPC", systemImage: "theatermasks") { showAddNPC = true }
+                    Button("Template Library...", systemSymbol: .documentViewfinder) { showTemplateLibrary = true }
+                    Button("Add Monster", systemSymbol: .hare) { showAddMonster = true }
+                    Button("Add NPC", systemSymbol: .theatermasks) { showAddNPC = true }
                 } label: {
-                    Label("Add", systemImage: "plus")
+                    Label("Add", systemSymbol: .plus)
                 }
             }
         }

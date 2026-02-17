@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct PartyPickerView: View {
     @Environment(EncounterManager.self) private var manager
@@ -36,7 +37,7 @@ struct PartyPickerView: View {
             Divider()
 
             if partyStore.parties.isEmpty {
-                ContentUnavailableView("No Saved Parties", systemImage: "person.3", description: Text("Create a party or save current PCs"))
+                ContentUnavailableView("No Saved Parties", systemImage: SFSymbol.person3.rawValue, description: Text("Create a party or save current PCs"))
                     .frame(maxHeight: .infinity)
             } else {
                 List(partyStore.parties) { party in
@@ -69,7 +70,7 @@ struct PartyPickerView: View {
                             Button(role: .destructive) {
                                 partyStore.delete(party)
                             } label: {
-                                Image(systemName: "trash")
+                                Image(systemSymbol: .trash)
                             }
                             .controlSize(.small)
                         }
@@ -210,7 +211,7 @@ struct PartyEditorSheet: View {
                             Button(role: .destructive) {
                                 members.removeAll { $0.id == member.id }
                             } label: {
-                                Image(systemName: "minus.circle")
+                                Image(systemSymbol: .minusCircle)
                             }
                             .buttonStyle(.plain)
                         }

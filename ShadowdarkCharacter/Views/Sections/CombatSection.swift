@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct CombatSection: View {
     @Binding var character: PlayerCharacter
@@ -203,7 +204,7 @@ struct AttackRollSheet: View {
                             onUseLuck?()
                             roll(mode: lastMode)
                         } label: {
-                            Label("Re-roll (Luck)", systemImage: "clover")
+                            Label("Re-roll (Luck)", systemSymbol: .sparkles)
                                 .font(AppFont.body)
                                 .frame(maxWidth: .infinity)
                         }

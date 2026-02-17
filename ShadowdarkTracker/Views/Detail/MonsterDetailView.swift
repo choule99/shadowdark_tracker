@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct MonsterDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -31,7 +32,7 @@ struct MonsterDetailView: View {
                     }
                     if combatant.isDarkAdapted {
                         HStack(spacing: 2) {
-                            Image(systemName: "eye")
+                            Image(systemSymbol: .eye)
                             Text("Dark")
                         }
                         .font(AppFont.label)
@@ -64,7 +65,7 @@ struct MonsterDetailView: View {
                     Button {
                         showConditions.toggle()
                     } label: {
-                        Image(systemName: "plus.circle")
+                        Image(systemSymbol: .plusCircle)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
@@ -101,7 +102,7 @@ struct MonsterDetailView: View {
                 FlowLayout(spacing: 12) {
                     if combatant.hasLuckToken {
                         HStack(spacing: 4) {
-                            Image(systemName: "star.circle.fill")
+                            Image(systemSymbol: .starCircleFill)
                                 .foregroundStyle(.yellow)
                             Text("Luck Token")
                                 .font(AppFont.labelBold)
@@ -116,7 +117,7 @@ struct MonsterDetailView: View {
                             manager.awardLuckToken(to: combatant.id)
                         } label: {
                             HStack(spacing: 4) {
-                                Image(systemName: "star.circle")
+                                Image(systemSymbol: .starCircle)
                                 Text("Award Luck Token")
                             }
                         }
@@ -151,7 +152,7 @@ struct MonsterDetailView: View {
                     Button {
                         manager.applyHealing(to: combatant.id, amount: combatant.maxHP - combatant.currentHP)
                     } label: {
-                        Image(systemName: "heart.fill")
+                        Image(systemSymbol: .heartFill)
                     }
                     .controlSize(.large)
                     .tint(.green)
@@ -337,7 +338,7 @@ private struct SpellEffectButton: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: effect.trigger == .onSuccess ? "checkmark.circle" : "xmark.circle")
+                    Image(systemSymbol: effect.trigger == .onSuccess ? .checkmarkCircle : .xmarkCircle)
                         .font(AppFont.small)
                     Text("\(effect.name): \(effect.dice.description)")
                         .font(AppFont.mono)
@@ -352,7 +353,7 @@ private struct SpellEffectButton: View {
             Button {
                 manager.sendToDicePool(label: "\(spellName) - \(effect.name)", dice: effect.dice)
             } label: {
-                Image(systemName: "square.and.pencil")
+                Image(systemSymbol: .squareAndPencil)
                     .font(AppFont.small)
             }
             .buttonStyle(.plain)
@@ -442,7 +443,7 @@ private struct SpecialAbilityRowView: View {
                     Button {
                         manager.sendToDicePool(label: ability.name, dice: dice)
                     } label: {
-                        Image(systemName: "square.and.pencil")
+                        Image(systemSymbol: .squareAndPencil)
                             .font(AppFont.small)
                     }
                     .buttonStyle(.plain)
@@ -455,7 +456,7 @@ private struct SpecialAbilityRowView: View {
                         manager.rollRecharge(ability.id, on: combatantID)
                     } label: {
                         HStack(spacing: 4) {
-                            Image(systemName: "arrow.clockwise")
+                            Image(systemSymbol: .arrowClockwise)
                             Text("Recharge")
                         }
                         .font(AppFont.label)

@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct CombatantDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -14,7 +15,7 @@ struct CombatantDetailView: View {
                     MonsterDetailView(combatant: combatant)
                 }
             } else {
-                ContentUnavailableView("No Selection", systemImage: "person.crop.circle", description: Text("Select a combatant from the initiative list"))
+                ContentUnavailableView("No Selection", systemImage: SFSymbol.personCropCircle.rawValue, description: Text("Select a combatant from the initiative list"))
             }
 
             Spacer(minLength: 0)

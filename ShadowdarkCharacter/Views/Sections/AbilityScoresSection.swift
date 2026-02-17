@@ -1,5 +1,6 @@
 import SwiftUI
 import ShadowdarkKit
+import SFSafeSymbols
 
 struct AbilityScoresSection: View {
     @Binding var character: PlayerCharacter
@@ -73,14 +74,14 @@ private struct AbilityRow: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button { bonus -= 1 } label: {
-                    Image(systemName: "minus.circle")
+                    Image(systemSymbol: .minusCircle)
                 }
                 .disabled(bonus <= -10)
                 Text("\(bonus >= 0 ? "+\(bonus)" : "\(bonus)")")
                     .font(AppFont.mono)
                     .frame(width: 36, alignment: .center)
                 Button { bonus += 1 } label: {
-                    Image(systemName: "plus.circle")
+                    Image(systemSymbol: .plusCircle)
                 }
                 .disabled(bonus >= 10)
             }
