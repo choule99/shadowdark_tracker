@@ -112,6 +112,7 @@ struct MonsterDetailView: View {
                         }
                         .controlSize(.small)
                         .tint(.yellow)
+                        .help("Spend luck token for a re-roll")
                     } else {
                         Button {
                             manager.awardLuckToken(to: combatant.id)
@@ -122,6 +123,7 @@ struct MonsterDetailView: View {
                             }
                         }
                         .controlSize(.small)
+                        .help("Give this combatant a luck token")
                     }
                 }
                 .font(AppFont.label)
@@ -140,6 +142,7 @@ struct MonsterDetailView: View {
                     .font(AppFont.body)
                     .controlSize(.large)
                     .tint(.red)
+                    .help("Apply damage to this combatant")
 
                     Button("Heal") {
                         manager.applyHealing(to: combatant.id, amount: hpAmount)
@@ -147,6 +150,7 @@ struct MonsterDetailView: View {
                     }
                     .controlSize(.large)
                     .tint(.green)
+                    .help("Heal this combatant")
                     Spacer()
 
                     Button {
@@ -418,6 +422,7 @@ private struct SpecialAbilityRowView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(!ability.canUse)
+                .help("Activate this ability")
 
                 // Roll dice if available
                 if let dice = ability.dice {
@@ -463,6 +468,7 @@ private struct SpecialAbilityRowView: View {
                     }
                     .buttonStyle(.bordered)
                     .tint(.orange)
+                    .help("Roll to recharge this ability")
                 }
             }
         }

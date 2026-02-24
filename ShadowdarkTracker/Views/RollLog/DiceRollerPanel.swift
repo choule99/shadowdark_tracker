@@ -50,6 +50,7 @@ struct DiceRollerPanel: View {
                     .font(AppFont.body)
                     .controlSize(.large)
                     .buttonStyle(.borderless)
+                    .help("Clear dice pool and reset")
             }
 
             // Quick-add buttons
@@ -61,6 +62,7 @@ struct DiceRollerPanel: View {
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .font(AppFont.toolbarButton)
+                    .help("Add 1d\(sides) to pool")
                 }
 
                 Spacer()
@@ -82,6 +84,7 @@ struct DiceRollerPanel: View {
                     }
                 }
                 .toggleStyle(.button)
+                .help("Double dice count for critical hits")
             }
 
             // Custom dice add
@@ -101,6 +104,7 @@ struct DiceRollerPanel: View {
                 }
                 .controlSize(.large)
                 .font(AppFont.toolbarButton)
+                .help("Add custom dice to pool")
             }
 
             // Current pool display
@@ -141,8 +145,8 @@ struct DiceRollerPanel: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(dicePool.isEmpty)
+                .help("Roll the dice pool")
 
-                // Roll button
                 Button {
                     mode = .advantage
                     isCritical = false
@@ -157,8 +161,8 @@ struct DiceRollerPanel: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                .help("Quick roll 1d20 with advantage")
 
-                // Roll button
                 Button {
                     mode = .disadvantage
                     isCritical = false
@@ -173,6 +177,7 @@ struct DiceRollerPanel: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                .help("Quick roll 1d20 with disadvantage")
 
                 Menu {
                     Button("Light Mishap") {
@@ -190,6 +195,7 @@ struct DiceRollerPanel: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
+                .help("Roll spell mishap tables")
             }
         }
         .padding(10)

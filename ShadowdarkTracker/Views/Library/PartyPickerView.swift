@@ -73,6 +73,7 @@ struct PartyPickerView: View {
                                 Image(systemSymbol: .trash)
                             }
                             .controlSize(.small)
+                            .help("Delete this party")
                         }
 
                         ForEach(party.members) { member in
@@ -214,6 +215,7 @@ struct PartyEditorSheet: View {
                                 Image(systemSymbol: .minusCircle)
                             }
                             .buttonStyle(.plain)
+                            .help("Remove member")
                         }
                     }
                 }

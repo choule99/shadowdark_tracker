@@ -92,7 +92,7 @@ struct CharacterSheetView: View {
                     GearSection(character: $character, activeSheet: $activeSheet)
                 }
             }
-            Tab("History", systemImage: SFSymbol.clockArrowCirclepath.rawValue, value: 4) {
+            Tab("History", systemImage: SFSymbol.clockArrowTriangleheadCounterclockwiseRotate90.rawValue, value: 4) {
                 RollLogSection(rollLog: $character.rollLog)
             }
         }

@@ -126,6 +126,7 @@ struct PCDetailView: View {
                         }
                         .controlSize(.small)
                         .tint(.yellow)
+                        .help("Spend luck token for a re-roll")
                     } else {
                         Button {
                             manager.awardLuckToken(to: combatant.id)
@@ -136,6 +137,7 @@ struct PCDetailView: View {
                             }
                         }
                         .controlSize(.small)
+                        .help("Give this PC a luck token")
                     }
                 }
                 .font(AppFont.label)
@@ -183,6 +185,7 @@ struct PCDetailView: View {
                     }
                     .controlSize(.large)
                     .tint(.red)
+                    .help("Apply damage to this combatant")
 
                     Button("Heal") {
                         manager.applyHealing(to: combatant.id, amount: hpAmount)
@@ -191,6 +194,7 @@ struct PCDetailView: View {
                     }
                     .controlSize(.large)
                     .tint(.green)
+                    .help("Heal this combatant")
                     Spacer()
 
                     Button {

@@ -15,6 +15,7 @@ struct RollLogView: View {
                 }
                 .controlSize(.regular)
                 .buttonStyle(.borderless)
+                .help("Clear all combat log entries")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

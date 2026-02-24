@@ -87,6 +87,7 @@ struct ContentView: View {
                 } label: {
                     Label("Add", systemSymbol: .plus)
                 }
+                .help("Add combatants and manage encounters")
             }
         }
         .navigationTitle("")

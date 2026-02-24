@@ -87,6 +87,7 @@ struct TemplateLibraryView: View {
                         }
                         .controlSize(.small)
                         .fixedSize()
+                        .help("Delete this template")
                     }
                     .frame(minHeight: 44)
                 }

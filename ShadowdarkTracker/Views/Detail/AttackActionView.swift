@@ -24,18 +24,21 @@ struct AttackActionView: View {
             }
             .controlSize(.regular)
             .tint(.green)
+            .help("Roll attack with advantage")
 
             Button("Roll") {
                 manager.rollAttack(combatantID: combatantID, attack: attack, mode: .normal)
             }
             .controlSize(.regular)
             .buttonStyle(.borderedProminent)
+            .help("Roll attack")
 
             Button("Dis") {
                 manager.rollAttack(combatantID: combatantID, attack: attack, mode: .disadvantage)
             }
             .controlSize(.regular)
             .tint(.red)
+            .help("Roll attack with disadvantage")
 
             Button {
                 manager.sendToDicePool(label: "\(attack.name) damage", dice: attack.damage)
