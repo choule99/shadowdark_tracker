@@ -5,6 +5,10 @@ public struct DiceExpression: Codable, Equatable, Sendable {
     public var sides: Int
     public var modifier: Int
 
+    var isEmpty: Bool {
+        count < 1
+    }
+
     public init(count: Int, sides: Int, modifier: Int) {
         self.count = count
         self.sides = sides
