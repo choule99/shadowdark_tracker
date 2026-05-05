@@ -37,7 +37,7 @@ final class TemplateStore {
         loadAll()
     }
 
-    @MainActor func importTemplates() -> Int {
+    @discardableResult @MainActor func importTemplates() -> Int {
         let panel = NSOpenPanel()
         panel.title = "Import Templates"
         panel.allowsMultipleSelection = true
