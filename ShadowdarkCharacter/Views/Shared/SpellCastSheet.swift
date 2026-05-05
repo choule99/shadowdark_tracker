@@ -1,14 +1,14 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct SpellCastSheet: View {
     let spell: Spell
     let baseModifier: Int
     let abilityLabel: String?
-    var onRoll: ((RollResult) -> Void)? = nil
+    var onRoll: ((RollResult) -> Void)?
     var hasLuckToken: Bool = false
-    var onUseLuck: (() -> Void)? = nil
+    var onUseLuck: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var extraModifier = 0
     @State private var rollResult: RollResult?
@@ -16,7 +16,9 @@ struct SpellCastSheet: View {
     @State private var lastMode: RollMode = .normal
     @State private var effectDiceTexts: [UUID: String] = [:]
 
-    private var totalModifier: Int { baseModifier + extraModifier }
+    private var totalModifier: Int {
+        baseModifier + extraModifier
+    }
 
     private func effectDice(for effect: SpellEffect) -> String {
         effectDiceTexts[effect.id] ?? effect.dice.description
@@ -55,7 +57,7 @@ struct SpellCastSheet: View {
                         ForEach(Array(result.rolls.enumerated()), id: \.offset) { _, detail in
                             rollDetailView(detail)
                         }
-                        if hasLuckToken && !usedLuck {
+                        if hasLuckToken, !usedLuck {
                             Button {
                                 usedLuck = true
                                 onUseLuck?()
@@ -101,7 +103,7 @@ struct SpellCastSheet: View {
                     HStack {
                         Text("Extra modifier")
                             .font(AppFont.body)
-                        Stepper("\(extraModifier >= 0 ? "+\(extraModifier)" : "\(extraModifier)")", value: $extraModifier, in: -20...20)
+                        Stepper("\(extraModifier >= 0 ? "+\(extraModifier)" : "\(extraModifier)")", value: $extraModifier, in: -20 ... 20)
                             .font(AppFont.mono)
                     }
                     .padding(.horizontal)
@@ -181,11 +183,10 @@ struct SpellCastSheet: View {
         let trigger: SpellEffectTrigger = succeeded ? .onSuccess : .onFailure
         for effect in spell.effects where effect.trigger == trigger {
             let baseDice = DiceParser.parse(effectDice(for: effect)) ?? effect.dice
-            let dice: DiceExpression
-            if check.isNat20 {
-                dice = DiceExpression(count: baseDice.count * 2, sides: baseDice.sides, modifier: baseDice.modifier)
+            let dice: DiceExpression = if check.isNat20 {
+                DiceExpression(count: baseDice.count * 2, sides: baseDice.sides, modifier: baseDice.modifier)
             } else {
-                dice = baseDice
+                baseDice
             }
             let effectRoll = DiceRoller.roll(dice)
             rolls.append(RollDetail(
@@ -204,7 +205,6 @@ struct SpellCastSheet: View {
         onRoll?(result)
     }
 
-    @ViewBuilder
     private func rollDetailView(_ detail: RollDetail) -> some View {
         VStack(spacing: 4) {
             Text(detail.label)
@@ -263,19 +263,29 @@ struct SpellCastSheet: View {
     }
 
     private func dieBackground(_ detail: RollDetail) -> Color {
-        if detail.isNat20 { return .green }
-        if detail.isNat1 { return .red }
+        if detail.isNat20 {
+            return .green
+        }
+        if detail.isNat1 {
+            return .red
+        }
         return .secondary.opacity(0.2)
     }
 
     private func dieForeground(_ detail: RollDetail) -> Color {
-        if detail.isNat20 || detail.isNat1 { return .white }
+        if detail.isNat20 || detail.isNat1 {
+            return .white
+        }
         return .primary
     }
 
     private func totalColor(_ detail: RollDetail) -> Color {
-        if detail.isNat20 { return .green }
-        if detail.isNat1 { return .red }
+        if detail.isNat20 {
+            return .green
+        }
+        if detail.isNat1 {
+            return .red
+        }
         return .primary
     }
 }

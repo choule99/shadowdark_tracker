@@ -7,17 +7,17 @@ public enum MovementType: String, Codable, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .walk: "Walk"
-        case .fly: "Fly"
-        case .swim: "Swim"
+            case .walk: "Walk"
+            case .fly: "Fly"
+            case .swim: "Swim"
         }
     }
 
     public var icon: String {
         switch self {
-        case .walk: "figure.walk"
-        case .fly: "bird"
-        case .swim: "figure.pool.swim"
+            case .walk: "figure.walk"
+            case .fly: "bird"
+            case .swim: "figure.pool.swim"
         }
     }
 }

@@ -1,7 +1,6 @@
 import SwiftUI
 
-@main
-struct ShadowdarkCharacterApp: App {
+@main struct ShadowdarkCharacterApp: App {
     @State private var store = CharacterStore()
 
     var body: some Scene {

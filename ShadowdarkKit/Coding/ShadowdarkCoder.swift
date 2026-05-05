@@ -14,7 +14,7 @@ public enum ShadowdarkCoder {
         return d
     }()
 
-    public static func encode<T: Encodable>(_ value: T) throws -> Data {
+    public static func encode(_ value: some Encodable) throws -> Data {
         try encoder.encode(value)
     }
 

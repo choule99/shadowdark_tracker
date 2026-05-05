@@ -1,5 +1,5 @@
-import SwiftUI
 import SFSafeSymbols
+import SwiftUI
 
 struct RollLogView: View {
     @Environment(EncounterManager.self) private var manager

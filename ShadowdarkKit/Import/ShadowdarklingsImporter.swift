@@ -7,7 +7,7 @@ public enum ShadowdarklingsImporter {
 
         public var errorDescription: String? {
             switch self {
-            case .decodingFailed(let detail): "Failed to parse character data: \(detail)"
+                case let .decodingFailed(detail): "Failed to parse character data: \(detail)"
             }
         }
     }
@@ -42,7 +42,9 @@ public enum ShadowdarklingsImporter {
         // Gear
         var gear: [GearItem] = []
         for item in raw.gear ?? [] {
-            guard item.gearId != "coins" else { continue }
+            guard item.gearId != "coins" else {
+                continue
+            }
             let totalUnits = item.totalUnits ?? item.quantity ?? 1
             let rawQuantity = item.quantity ?? 1
             let bundleSize: Int?
@@ -73,7 +75,7 @@ public enum ShadowdarklingsImporter {
 
         for magic in raw.magicItems ?? [] {
             let parts = [magic.features, magic.benefits, magic.curses, magic.bonusNote]
-                .compactMap { $0 }
+                .compactMap(\.self)
                 .filter { !$0.isEmpty }
             gear.append(GearItem(
                 name: magic.name ?? "Magic Item",
@@ -101,7 +103,9 @@ public enum ShadowdarklingsImporter {
 
         for bonus in raw.bonuses ?? [] {
             let name = bonus.name ?? bonus.bonusName ?? "Bonus"
-            guard !name.isEmpty else { continue }
+            guard !name.isEmpty else {
+                continue
+            }
             talents.append(Talent(name: name, description: name))
         }
 
@@ -152,23 +156,29 @@ public enum ShadowdarklingsImporter {
 
     // MARK: - Attack string parser
 
-    nonisolated(unsafe) private static let bonusPattern = /[+-]\d+/
-    nonisolated(unsafe) private static let dicePattern = /(\d+)d(\d+)([+-]\d+)?/
+    private nonisolated(unsafe) static let bonusPattern = /[+-]\d+/
+    private nonisolated(unsafe) static let dicePattern = /(\d+)d(\d+)([+-]\d+)?/
 
     private static func parseAttack(_ string: String) -> Attack? {
         // Format: "CROSSBOW: +3 (F), 1d6 (skip move to reload, 2H)"
         let parts = string.split(separator: ":", maxSplits: 1)
-        guard parts.count == 2 else { return nil }
+        guard parts.count == 2 else {
+            return nil
+        }
 
         let name = parts[0].trimmingCharacters(in: .whitespaces)
         let rest = String(parts[1])
 
         // Extract attack bonus
-        guard let bonusMatch = rest.firstMatch(of: bonusPattern) else { return nil }
+        guard let bonusMatch = rest.firstMatch(of: bonusPattern) else {
+            return nil
+        }
         let attackBonus = Int(bonusMatch.0) ?? 0
 
         // Extract damage dice
-        guard let diceMatch = rest.firstMatch(of: dicePattern) else { return nil }
+        guard let diceMatch = rest.firstMatch(of: dicePattern) else {
+            return nil
+        }
         let count = Int(diceMatch.1) ?? 1
         let sides = Int(diceMatch.2) ?? 6
         let modifier = diceMatch.3.flatMap { Int($0) } ?? 0
@@ -208,9 +218,27 @@ struct ShadowdarklingsJSON: Decodable {
     let levels: [ShadowdarklingsLevel]?
 
     enum CodingKeys: String, CodingKey {
-        case name, ancestry, level, XP, title, alignment, background, deity, languages
-        case stats, maxHitPoints, armorClass, gold, silver, copper
-        case gear, treasures, magicItems, attacks, bonuses, levels
+        case name
+        case ancestry
+        case level
+        case XP
+        case title
+        case alignment
+        case background
+        case deity
+        case languages
+        case stats
+        case maxHitPoints
+        case armorClass
+        case gold
+        case silver
+        case copper
+        case gear
+        case treasures
+        case magicItems
+        case attacks
+        case bonuses
+        case levels
         case characterClass = "class"
     }
 }

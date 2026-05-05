@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct PCDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -11,7 +11,7 @@ struct PCDetailView: View {
     @State private var maxHP: Int = 1
     @State private var currentHP: Int = 1
     @State private var dexMod: Int = 0
-    @State private var characterClass: CharacterClass? = nil
+    @State private var characterClass: CharacterClass?
     @State private var level: Int = 0
     @State private var armorPreventsStealth: Bool = false
     @State private var armorPreventsSwimming: Bool = false
@@ -177,7 +177,7 @@ struct PCDetailView: View {
                         .textFieldStyle(.roundedBorder)
                         .font(AppFont.body)
                         .frame(width: 56)
-                    
+
                     Button("Damage") {
                         manager.applyDamage(to: combatant.id, amount: hpAmount)
                         currentHP = max(0, currentHP - hpAmount)

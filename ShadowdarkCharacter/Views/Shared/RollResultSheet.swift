@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct RollDetail {
     let label: String
@@ -21,10 +21,10 @@ struct RollResult: Identifiable {
 
 struct RollResultSheet: View {
     @State private var result: RollResult
-    var onRoll: ((RollResult) -> Void)? = nil
+    var onRoll: ((RollResult) -> Void)?
     var hasLuckToken: Bool = false
-    var onUseLuck: (() -> Void)? = nil
-    var reroll: (() -> RollResult)? = nil
+    var onUseLuck: (() -> Void)?
+    var reroll: (() -> RollResult)?
     @Environment(\.dismiss) private var dismiss
     @State private var usedLuck = false
 
@@ -46,7 +46,7 @@ struct RollResultSheet: View {
                     rollDetailView(detail)
                 }
 
-                if hasLuckToken && !usedLuck, reroll != nil {
+                if hasLuckToken, !usedLuck, reroll != nil {
                     Button {
                         usedLuck = true
                         onUseLuck?()
@@ -75,7 +75,6 @@ struct RollResultSheet: View {
         .presentationDetents([.medium])
     }
 
-    @ViewBuilder
     private func rollDetailView(_ detail: RollDetail) -> some View {
         VStack(spacing: 8) {
             Text(detail.label)
@@ -134,19 +133,29 @@ struct RollResultSheet: View {
     }
 
     private func dieBackground(_ detail: RollDetail) -> Color {
-        if detail.isNat20 { return .green }
-        if detail.isNat1 { return .red }
+        if detail.isNat20 {
+            return .green
+        }
+        if detail.isNat1 {
+            return .red
+        }
         return .secondary.opacity(0.2)
     }
 
     private func dieForeground(_ detail: RollDetail) -> Color {
-        if detail.isNat20 || detail.isNat1 { return .white }
+        if detail.isNat20 || detail.isNat1 {
+            return .white
+        }
         return .primary
     }
 
     private func totalColor(_ detail: RollDetail) -> Color {
-        if detail.isNat20 { return .green }
-        if detail.isNat1 { return .red }
+        if detail.isNat20 {
+            return .green
+        }
+        if detail.isNat1 {
+            return .red
+        }
         return .primary
     }
 }

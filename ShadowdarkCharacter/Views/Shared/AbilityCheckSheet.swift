@@ -1,13 +1,13 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct AbilityCheckSheet: View {
     let label: String
     let modifier: Int
-    var onRoll: ((RollResult) -> Void)? = nil
+    var onRoll: ((RollResult) -> Void)?
     var hasLuckToken: Bool = false
-    var onUseLuck: (() -> Void)? = nil
+    var onUseLuck: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var extraModifier = 0
     @State private var rollResult: RollResult?
@@ -59,7 +59,7 @@ struct AbilityCheckSheet: View {
                             .font(.system(size: 32, weight: .bold, design: .monospaced))
                             .foregroundStyle(result.rolls[0].isNat20 ? .green : result.rolls[0].isNat1 ? .red : .primary)
                     }
-                    if hasLuckToken && !usedLuck {
+                    if hasLuckToken, !usedLuck {
                         Button {
                             usedLuck = true
                             onUseLuck?()
@@ -80,7 +80,7 @@ struct AbilityCheckSheet: View {
                     HStack {
                         Text("Extra modifier")
                             .font(AppFont.body)
-                        Stepper("\(extraModifier >= 0 ? "+\(extraModifier)" : "\(extraModifier)")", value: $extraModifier, in: -20...20)
+                        Stepper("\(extraModifier >= 0 ? "+\(extraModifier)" : "\(extraModifier)")", value: $extraModifier, in: -20 ... 20)
                             .font(AppFont.mono)
                     }
                     .padding(.horizontal)
@@ -169,7 +169,6 @@ struct AbilityCheckSheet: View {
         onRoll?(result)
     }
 
-    @ViewBuilder
     private func rollDetailView(_ detail: RollDetail, compact: Bool = false) -> some View {
         VStack(spacing: compact ? 4 : 8) {
             Text(detail.label)

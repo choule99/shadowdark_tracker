@@ -1,7 +1,7 @@
+import SFSafeSymbols
+import ShadowdarkKit
 import SwiftUI
 import UniformTypeIdentifiers
-import ShadowdarkKit
-import SFSafeSymbols
 
 struct CharacterListView: View {
     @Environment(CharacterStore.self) private var store
@@ -53,26 +53,30 @@ struct CharacterListView: View {
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
-                case .success(let urls):
-                    guard let url = urls.first else { return }
-                    do {
-                        guard url.startAccessingSecurityScopedResource() else {
-                            importError = "Unable to access the selected file."
+                    case let .success(urls):
+                        guard let url = urls.first else {
                             return
                         }
-                        defer { url.stopAccessingSecurityScopedResource() }
-                        let data = try Data(contentsOf: url)
-                        try store.importCharacter(from: data)
-                    } catch {
+                        do {
+                            guard url.startAccessingSecurityScopedResource() else {
+                                importError = "Unable to access the selected file."
+                                return
+                            }
+                            defer { url.stopAccessingSecurityScopedResource() }
+                            let data = try Data(contentsOf: url)
+                            try store.importCharacter(from: data)
+                        } catch {
+                            importError = error.localizedDescription
+                        }
+                    case let .failure(error):
                         importError = error.localizedDescription
-                    }
-                case .failure(let error):
-                    importError = error.localizedDescription
                 }
             }
             .alert("Import Failed", isPresented: Binding(
                 get: { importError != nil },
-                set: { if !$0 { importError = nil } }
+                set: { if !$0 {
+                    importError = nil
+                } }
             )) {
                 Button("OK") { importError = nil }
             } message: {

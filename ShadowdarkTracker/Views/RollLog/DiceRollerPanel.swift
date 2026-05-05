@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct DiceRollerPanel: View {
     @Environment(EncounterManager.self) private var manager
@@ -47,10 +47,10 @@ struct DiceRollerPanel: View {
                     isCritical = false
                     dicePool.removeAll()
                 }
-                    .font(AppFont.body)
-                    .controlSize(.large)
-                    .buttonStyle(.borderless)
-                    .help("Clear dice pool and reset")
+                .font(AppFont.body)
+                .controlSize(.large)
+                .buttonStyle(.borderless)
+                .help("Clear dice pool and reset")
             }
 
             // Quick-add buttons
@@ -129,8 +129,6 @@ struct DiceRollerPanel: View {
                     }
                 }
             }
-
-
 
             HStack {
                 // Roll button
@@ -222,7 +220,7 @@ struct DiceRollerPanel: View {
 
         let isSingleD20 = dicePool.count == 1 && dicePool[0].count == 1 && dicePool[0].sides == 20
 
-        if isSingleD20 && !isCritical {
+        if isSingleD20, !isCritical {
             let d20 = DiceRoller.rollD20(modifier: flatModifier, mode: mode)
             allValues = d20.values
             grandTotal = d20.total
@@ -233,8 +231,12 @@ struct DiceRollerPanel: View {
                 desc += " + \(flatModifier)"
             }
             desc += " = \(grandTotal)"
-            if mode == .advantage { desc = "[ADV] " + desc }
-            if mode == .disadvantage { desc = "[DIS] " + desc }
+            if mode == .advantage {
+                desc = "[ADV] " + desc
+            }
+            if mode == .disadvantage {
+                desc = "[DIS] " + desc
+            }
 
             let event: CombatLogEvent
             if d20.isNat20 {
@@ -269,10 +271,16 @@ struct DiceRollerPanel: View {
 
             let poolDesc = effectivePool.map(\.description).joined(separator: " + ")
             var desc = label.isEmpty ? "Custom roll" : label
-            if isCritical { desc = "[CRIT] " + desc }
+            if isCritical {
+                desc = "[CRIT] " + desc
+            }
             desc += ": \(poolDesc)"
-            if flatModifier > 0 { desc += " + \(flatModifier)" }
-            if flatModifier < 0 { desc += " \(flatModifier)" }
+            if flatModifier > 0 {
+                desc += " + \(flatModifier)"
+            }
+            if flatModifier < 0 {
+                desc += " \(flatModifier)"
+            }
             desc += " = \(allValues) → \(grandTotal)"
 
             let combatantName = manager.selectedCombatant?.name ?? ""
@@ -314,10 +322,16 @@ struct DiceRollerPanel: View {
             let poolDesc = effectivePool.map(\.description).joined(separator: " + ")
             let modeTag = mode == .advantage ? "[ADV]" : "[DIS]"
             var desc = label.isEmpty ? "Custom roll" : label
-            if isCritical { desc = "[CRIT] " + desc }
+            if isCritical {
+                desc = "[CRIT] " + desc
+            }
             desc += ": \(poolDesc)"
-            if flatModifier > 0 { desc += " + \(flatModifier)" }
-            if flatModifier < 0 { desc += " \(flatModifier)" }
+            if flatModifier > 0 {
+                desc += " + \(flatModifier)"
+            }
+            if flatModifier < 0 {
+                desc += " \(flatModifier)"
+            }
             desc += " = \(allValues)→\(grandTotal) vs \(discardedValues)→\(discardedTotal)"
             desc = "\(modeTag) " + desc
 

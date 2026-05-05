@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct CombatSection: View {
     @Binding var character: PlayerCharacter
@@ -25,7 +25,7 @@ struct CombatSection: View {
             }
 
             HStack {
-                Stepper("\(hpDelta)", value: $hpDelta, in: 1...999)
+                Stepper("\(hpDelta)", value: $hpDelta, in: 1 ... 999)
                     .font(AppFont.mono)
                 Button("Heal") {
                     character.currentHP = min(character.currentHP + hpDelta, character.maxHP)
@@ -42,7 +42,7 @@ struct CombatSection: View {
             HStack {
                 Text("AC").font(AppFont.label)
                 Spacer()
-                Stepper("\(character.ac)", value: $character.ac, in: 0...30)
+                Stepper("\(character.ac)", value: $character.ac, in: 0 ... 30)
                     .font(AppFont.mono)
             }
 
@@ -55,8 +55,11 @@ struct CombatSection: View {
                     Toggle(condition.label, isOn: Binding(
                         get: { character.conditions.contains(condition) },
                         set: { on in
-                            if on { character.conditions.insert(condition) }
-                            else { character.conditions.remove(condition) }
+                            if on {
+                                character.conditions.insert(condition)
+                            } else {
+                                character.conditions.remove(condition)
+                            }
                         }
                     ))
                     .font(AppFont.body)
@@ -74,7 +77,7 @@ struct CombatSection: View {
                             }
                         }
                         .labelsHidden()
-                        Stepper("\(movement.distance) ft", value: $movement.distance, in: 5...120, step: 5)
+                        Stepper("\(movement.distance) ft", value: $movement.distance, in: 5 ... 120, step: 5)
                             .font(AppFont.mono)
                     }
                 }
@@ -123,7 +126,9 @@ struct AttacksSection: View {
                 }
             }
             .onDelete { indices in
-                if isEditing { character.attacks.remove(atOffsets: indices) }
+                if isEditing {
+                    character.attacks.remove(atOffsets: indices)
+                }
             }
 
             if isEditing {
@@ -165,9 +170,9 @@ struct AttacksSection: View {
 
 struct AttackRollSheet: View {
     let attack: Attack
-    var onRoll: ((RollResult) -> Void)? = nil
+    var onRoll: ((RollResult) -> Void)?
     var hasLuckToken: Bool = false
-    var onUseLuck: (() -> Void)? = nil
+    var onUseLuck: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var rollResult: RollResult?
     @State private var usedLuck = false
@@ -198,7 +203,7 @@ struct AttackRollSheet: View {
                     ForEach(Array(result.rolls.enumerated()), id: \.offset) { _, detail in
                         rollDetailView(detail)
                     }
-                    if hasLuckToken && !usedLuck {
+                    if hasLuckToken, !usedLuck {
                         Button {
                             usedLuck = true
                             onUseLuck?()
@@ -216,7 +221,7 @@ struct AttackRollSheet: View {
                         Text("To Hit")
                             .font(AppFont.label)
                         Spacer()
-                        Stepper(attackBonus >= 0 ? "+\(attackBonus)" : "\(attackBonus)", value: $attackBonus, in: -10...30)
+                        Stepper(attackBonus >= 0 ? "+\(attackBonus)" : "\(attackBonus)", value: $attackBonus, in: -10 ... 30)
                             .font(AppFont.mono)
                     }
                     .padding(.horizontal)
@@ -273,7 +278,6 @@ struct AttackRollSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    @ViewBuilder
     private func rollDetailView(_ detail: RollDetail) -> some View {
         VStack(spacing: 8) {
             Text(detail.label)
@@ -343,11 +347,10 @@ struct AttackRollSheet: View {
         rolls.append(toHit)
 
         let baseDamage = parsedDamage ?? attack.damage
-        let damageExpr: DiceExpression
-        if hit.isNat20 {
-            damageExpr = DiceExpression(count: baseDamage.count * 2, sides: baseDamage.sides, modifier: baseDamage.modifier)
+        let damageExpr: DiceExpression = if hit.isNat20 {
+            DiceExpression(count: baseDamage.count * 2, sides: baseDamage.sides, modifier: baseDamage.modifier)
         } else {
-            damageExpr = baseDamage
+            baseDamage
         }
         let dmg = DiceRoller.roll(damageExpr)
 
@@ -415,7 +418,9 @@ struct EditAttackSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard !name.isEmpty, let dmg = DiceParser.parse(damageText) else { return }
+                        guard !name.isEmpty, let dmg = DiceParser.parse(damageText) else {
+                            return
+                        }
                         var updated = attack
                         updated.name = name
                         updated.attackBonus = attackBonus

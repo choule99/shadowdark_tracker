@@ -33,7 +33,7 @@ public struct PlayerCharacter: Codable, Identifiable, Equatable, Sendable {
     public var gear: [GearItem]
     public var money: Money
 
-    // Roll history
+    /// Roll history
     public var rollLog: [RollLogEntry]
 
     // Metadata

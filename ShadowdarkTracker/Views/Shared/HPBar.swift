@@ -5,13 +5,19 @@ struct HPBar: View {
     let max: Int
 
     private var fraction: Double {
-        guard max > 0 else { return 0 }
+        guard max > 0 else {
+            return 0
+        }
         return Double(current) / Double(max)
     }
 
     private var color: Color {
-        if fraction > 0.5 { return .green }
-        if fraction > 0.25 { return .orange }
+        if fraction > 0.5 {
+            return .green
+        }
+        if fraction > 0.25 {
+            return .orange
+        }
         return .red
     }
 

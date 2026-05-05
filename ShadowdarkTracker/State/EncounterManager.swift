@@ -9,16 +9,17 @@ struct DicePoolRequest: Equatable {
     var modifier: Int
 }
 
-@Observable
-final class EncounterManager {
-    var encounter: Encounter = Encounter()
+@Observable final class EncounterManager {
+    var encounter: Encounter = .init()
     var selectedCombatantID: UUID?
     var pendingDicePoolRequest: DicePoolRequest?
     private(set) var needsAutoSave = false
     let stateDidChange = PassthroughSubject<Void, Never>()
 
     var selectedCombatant: Combatant? {
-        guard let id = selectedCombatantID else { return nil }
+        guard let id = selectedCombatantID else {
+            return nil
+        }
         return encounter.combatants.first { $0.id == id }
     }
 
@@ -29,14 +30,14 @@ final class EncounterManager {
     var totalPCLevels: Int {
         encounter.combatants
             .filter { $0.kind == .pc }
-            .compactMap { $0.level }
+            .compactMap(\.level)
             .reduce(0, +)
     }
 
     var totalEnemyLevels: Int {
         encounter.combatants
             .filter { $0.allegiance == .enemy }
-            .compactMap { $0.level }
+            .compactMap(\.level)
             .reduce(0, +)
     }
 
@@ -86,11 +87,11 @@ final class EncounterManager {
     /// Generates names for `count` new combatants, continuing numbering from existing ones.
     func namesForAdding(baseName: String, count: Int) -> [String] {
         let existing = nextNumber(for: baseName)
-        if count == 1 && existing == 0 {
+        if count == 1, existing == 0 {
             return [baseName]
         }
         let start = existing + 1
-        return (start..<(start + count)).map { "\(baseName) \($0)" }
+        return (start ..< (start + count)).map { "\(baseName) \($0)" }
     }
 
     // MARK: - Combatant Management
@@ -116,7 +117,9 @@ final class EncounterManager {
     }
 
     func updateCombatant(_ combatant: Combatant) {
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatant.id }) else { return }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatant.id }) else {
+            return
+        }
         encounter.combatants[idx] = combatant
         encounter.modifiedAt = Date()
         markDirty()
@@ -142,20 +145,28 @@ final class EncounterManager {
     // MARK: - Ability Checks
 
     func rollAbilityCheck(combatantID: UUID, abilityName: String, modifier: Int, mode: RollMode = .normal) {
-        guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else { return }
+        guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else {
+            return
+        }
 
         let result = DiceRoller.rollD20(modifier: modifier, mode: mode)
         var desc = "\(abilityName) check: d20\(result.values) + (\(modifier)) = \(result.total)"
-        if mode == .advantage { desc = "[ADV] " + desc }
-        if mode == .disadvantage { desc = "[DIS] " + desc }
+        if mode == .advantage {
+            desc = "[ADV] " + desc
+        }
+        if mode == .disadvantage {
+            desc = "[DIS] " + desc
+        }
 
-        log(desc,
+        log(
+            desc,
             event: .abilityCheck(ability: abilityName, total: result.total),
             combatantName: combatant.name,
             diceValues: result.values,
             modifier: modifier,
             total: result.total,
-            mode: mode)
+            mode: mode
+        )
     }
 
     // MARK: - Initiative
@@ -178,7 +189,9 @@ final class EncounterManager {
     }
 
     func setInitiative(for combatantID: UUID, value: Int) {
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
         encounter.combatants[idx].initiative = value
         encounter.modifiedAt = Date()
         markDirty()
@@ -200,7 +213,9 @@ final class EncounterManager {
 
     func nextTurn() {
         let sorted = sortedCombatants
-        guard !sorted.isEmpty else { return }
+        guard !sorted.isEmpty else {
+            return
+        }
 
         if let activeID = encounter.activeCombatantID,
            let idx = sorted.firstIndex(where: { $0.id == activeID }) {
@@ -243,15 +258,21 @@ final class EncounterManager {
     // MARK: - Combat Actions
 
     func rollAttack(combatantID: UUID, attack: Attack, mode: RollMode = .normal) {
-        guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else { return }
+        guard let combatant = encounter.combatants.first(where: { $0.id == combatantID }) else {
+            return
+        }
 
         let d20 = DiceRoller.rollD20(modifier: attack.attackBonus, mode: mode)
 
         let event: CombatLogEvent
         let total = d20.total
         var desc = "\(attack.name): d20\(d20.values) + \(attack.attackBonus) = \(total)"
-        if mode == .advantage { desc = "[ADV] " + desc }
-        if mode == .disadvantage { desc = "[DIS] " + desc }
+        if mode == .advantage {
+            desc = "[ADV] " + desc
+        }
+        if mode == .disadvantage {
+            desc = "[DIS] " + desc
+        }
 
         if d20.isNat20 {
             let dmg1 = DiceRoller.roll(attack.damage)
@@ -277,21 +298,31 @@ final class EncounterManager {
 
     private static func formatDamage(_ expr: DiceExpression, values: [Int], total: Int) -> String {
         var s = "\(values)"
-        if expr.modifier > 0 { s += " + \(expr.modifier)" }
-        if expr.modifier < 0 { s += " - \(-expr.modifier)" }
+        if expr.modifier > 0 {
+            s += " + \(expr.modifier)"
+        }
+        if expr.modifier < 0 {
+            s += " - \(-expr.modifier)"
+        }
         return s
     }
 
     func applyDamage(to combatantID: UUID, amount: Int) {
-        guard amount > 0 else { return }
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard amount > 0 else {
+            return
+        }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].currentHP = max(0, encounter.combatants[idx].currentHP - amount)
         let remaining = encounter.combatants[idx].currentHP
 
-        log("\(name) takes \(amount) damage (\(remaining) HP remaining)",
+        log(
+            "\(name) takes \(amount) damage (\(remaining) HP remaining)",
             event: .damageTaken(amount: amount, remainingHP: remaining),
-            combatantName: name)
+            combatantName: name
+        )
 
         if remaining == 0 {
             log("\(name) has fallen!", event: .death, combatantName: name)
@@ -300,31 +331,43 @@ final class EncounterManager {
     }
 
     func applyHealing(to combatantID: UUID, amount: Int) {
-        guard amount > 0 else { return }
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard amount > 0 else {
+            return
+        }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].currentHP = min(encounter.combatants[idx].maxHP, encounter.combatants[idx].currentHP + amount)
         let current = encounter.combatants[idx].currentHP
 
-        log("\(name) healed for \(amount) (\(current) HP)",
+        log(
+            "\(name) healed for \(amount) (\(current) HP)",
             event: .healed(amount: amount, currentHP: current),
-            combatantName: name)
+            combatantName: name
+        )
         encounter.modifiedAt = Date()
     }
 
     func toggleCondition(_ condition: Condition, on combatantID: UUID) {
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
         let name = encounter.combatants[idx].name
         if encounter.combatants[idx].conditions.contains(condition) {
             encounter.combatants[idx].conditions.remove(condition)
-            log("\(name): \(condition.label) removed",
+            log(
+                "\(name): \(condition.label) removed",
                 event: .conditionRemoved(condition),
-                combatantName: name)
+                combatantName: name
+            )
         } else {
             encounter.combatants[idx].conditions.insert(condition)
-            log("\(name): \(condition.label) applied",
+            log(
+                "\(name): \(condition.label) applied",
                 event: .conditionAdded(condition),
-                combatantName: name)
+                combatantName: name
+            )
         }
         encounter.modifiedAt = Date()
     }
@@ -332,7 +375,9 @@ final class EncounterManager {
     // MARK: - Luck Token
 
     func awardLuckToken(to combatantID: UUID) {
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].hasLuckToken = true
         log("\(name) awarded a Luck Token", event: .luckTokenAwarded, combatantName: name)
@@ -340,8 +385,12 @@ final class EncounterManager {
     }
 
     func useLuckToken(on combatantID: UUID) {
-        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
-        guard encounter.combatants[idx].hasLuckToken else { return }
+        guard let idx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
+        guard encounter.combatants[idx].hasLuckToken else {
+            return
+        }
         let name = encounter.combatants[idx].name
         encounter.combatants[idx].hasLuckToken = false
         log("\(name) used their Luck Token for a re-roll", event: .luckTokenUsed, combatantName: name)
@@ -372,10 +421,12 @@ final class EncounterManager {
             let mishap = result.mishaps[0]
             desc = "Wizard Mishap \(tier.label) (d12: \(result.diceValues[0])) — \(mishap.title(for: tier)): \(mishap.description(for: tier))"
         }
-        log(desc,
+        log(
+            desc,
             event: .wizardMishap(tier: tier, mishaps: result.mishaps, isDevastation: result.isDevastation),
             diceValues: result.diceValues,
-            total: result.diceValues[0])
+            total: result.diceValues[0]
+        )
     }
 
     // MARK: - Spell Effects
@@ -388,26 +439,33 @@ final class EncounterManager {
         let result = DiceRoller.roll(effectiveDice)
 
         var desc = "\(spellName) - \(effect.name)"
-        if isCritical { desc = "[CRIT] " + desc }
+        if isCritical {
+            desc = "[CRIT] " + desc
+        }
         desc += ": \(effectiveDice.description) = \(result.values) → \(result.total)"
         desc += " (\(effect.trigger.label))"
 
-        log(desc,
+        log(
+            desc,
             event: .spellEffect(name: effect.name, total: result.total, isCritical: isCritical),
             combatantName: combatantName,
             diceValues: result.values,
-            total: result.total)
+            total: result.total
+        )
     }
 
     // MARK: - Special Abilities
 
     func useSpecialAbility(_ abilityID: UUID, on combatantID: UUID) {
         guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
-              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID })
-        else { return }
+              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID }) else {
+            return
+        }
 
         var ability = encounter.combatants[cIdx].specialAbilities[aIdx]
-        guard ability.canUse else { return }
+        guard ability.canUse else {
+            return
+        }
 
         let name = encounter.combatants[cIdx].name
 
@@ -434,8 +492,9 @@ final class EncounterManager {
     func rollSpecialAbilityDice(_ abilityID: UUID, on combatantID: UUID, isCritical: Bool) {
         guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
               let ability = encounter.combatants[cIdx].specialAbilities.first(where: { $0.id == abilityID }),
-              let dice = ability.dice
-        else { return }
+              let dice = ability.dice else {
+            return
+        }
 
         let name = encounter.combatants[cIdx].name
         let effectiveDice = isCritical
@@ -445,26 +504,33 @@ final class EncounterManager {
         let result = DiceRoller.roll(effectiveDice)
 
         var desc = "\(ability.name)"
-        if isCritical { desc = "[CRIT] " + desc }
+        if isCritical {
+            desc = "[CRIT] " + desc
+        }
         desc += ": \(effectiveDice.description) = \(result.values) → \(result.total)"
 
-        log(desc,
+        log(
+            desc,
             event: .abilityRoll(name: ability.name, total: result.total, isCritical: isCritical),
             combatantName: name,
             diceValues: result.values,
-            total: result.total)
+            total: result.total
+        )
     }
 
     func rollRecharge(_ abilityID: UUID, on combatantID: UUID) {
         guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }),
-              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID })
-        else { return }
+              let aIdx = encounter.combatants[cIdx].specialAbilities.firstIndex(where: { $0.id == abilityID }) else {
+            return
+        }
 
         var ability = encounter.combatants[cIdx].specialAbilities[aIdx]
-        guard let rechargeMin = ability.rechargeOn, !ability.isAvailable else { return }
+        guard let rechargeMin = ability.rechargeOn, !ability.isAvailable else {
+            return
+        }
 
         let name = encounter.combatants[cIdx].name
-        let roll = Int.random(in: 1...6)
+        let roll = Int.random(in: 1 ... 6)
         let success = roll >= rechargeMin
 
         if success {
@@ -474,16 +540,20 @@ final class EncounterManager {
 
         let rangeLabel = rechargeMin == 6 ? "6" : "\(rechargeMin)-6"
         let desc = "\(ability.name) recharge \(rangeLabel) (d6: \(roll)) — \(success ? "Recharged!" : "Not yet")"
-        log(desc,
+        log(
+            desc,
             event: .abilityRecharge(name: ability.name, success: success),
             combatantName: name,
             diceValues: [roll],
-            total: roll)
+            total: roll
+        )
         encounter.modifiedAt = Date()
     }
 
     func resetDailyAbilities(for combatantID: UUID) {
-        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else { return }
+        guard let cIdx = encounter.combatants.firstIndex(where: { $0.id == combatantID }) else {
+            return
+        }
 
         for aIdx in encounter.combatants[cIdx].specialAbilities.indices {
             if let max = encounter.combatants[cIdx].specialAbilities[aIdx].maxUsesPerDay {
@@ -499,7 +569,9 @@ final class EncounterManager {
     private static let maxAutoSaveLogEntries = 100
 
     func autoSave() {
-        guard needsAutoSave else { return }
+        guard needsAutoSave else {
+            return
+        }
         var copy = encounter
         if copy.rollLog.count > Self.maxAutoSaveLogEntries {
             copy.rollLog = Array(copy.rollLog.prefix(Self.maxAutoSaveLogEntries))
@@ -509,7 +581,9 @@ final class EncounterManager {
     }
 
     func loadAutoSavedEncounter() {
-        guard let loaded = FileService.loadAutoSave() else { return }
+        guard let loaded = FileService.loadAutoSave() else {
+            return
+        }
         encounter = loaded
         selectedCombatantID = encounter.activeCombatantID ?? encounter.combatants.first?.id
     }
@@ -532,7 +606,9 @@ final class EncounterManager {
     }
 
     private func preservePCs(_ pcs: [Combatant]) {
-        guard !pcs.isEmpty else { return }
+        guard !pcs.isEmpty else {
+            return
+        }
         // Remove any PCs that came from the loaded file
         encounter.combatants.removeAll { $0.kind == .pc }
         // Add the preserved PCs (with their current state)
@@ -545,7 +621,9 @@ final class EncounterManager {
             nameCounts[combatant.name, default: 0] += 1
         }
         let duplicates = Set(nameCounts.filter { $0.value > 1 }.map(\.key))
-        guard !duplicates.isEmpty else { return }
+        guard !duplicates.isEmpty else {
+            return
+        }
 
         var counters: [String: Int] = [:]
         for i in encounter.combatants.indices {

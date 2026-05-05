@@ -1,8 +1,7 @@
 import Foundation
 import ShadowdarkKit
 
-@Observable
-final class CharacterStore {
+@Observable final class CharacterStore {
     var characters: [PlayerCharacter] = []
     var selectedCharacterID: UUID?
 
@@ -21,11 +20,15 @@ final class CharacterStore {
     }
 
     func loadAll() {
-        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
+            return
+        }
         characters = files
             .filter { $0.pathExtension == "sdchar" }
             .compactMap { url in
-                guard let data = try? Data(contentsOf: url) else { return nil }
+                guard let data = try? Data(contentsOf: url) else {
+                    return nil
+                }
                 return try? ShadowdarkCoder.decode(PlayerCharacter.self, from: data)
             }
             .sorted { $0.modifiedAt > $1.modifiedAt }
@@ -33,7 +36,9 @@ final class CharacterStore {
 
     func save(_ character: PlayerCharacter) {
         let url = directory.appendingPathComponent("\(character.id.uuidString).sdchar")
-        guard let data = try? ShadowdarkCoder.encode(character) else { return }
+        guard let data = try? ShadowdarkCoder.encode(character) else {
+            return
+        }
         try? data.write(to: url)
     }
 
@@ -55,8 +60,7 @@ final class CharacterStore {
         characters.sort { $0.modifiedAt > $1.modifiedAt }
     }
 
-    @discardableResult
-    func importCharacter(from data: Data) throws -> PlayerCharacter {
+    @discardableResult func importCharacter(from data: Data) throws -> PlayerCharacter {
         let character = try ShadowdarklingsImporter.importCharacter(from: data)
         save(character)
         characters.insert(character, at: 0)

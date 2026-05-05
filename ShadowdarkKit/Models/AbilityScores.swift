@@ -53,24 +53,41 @@ public struct AbilityScores: Codable, Equatable, Sendable {
 
     public static func modifier(for score: Int) -> Int {
         switch score {
-        case ...3: -4
-        case 4...5: -3
-        case 6...7: -2
-        case 8...9: -1
-        case 10...11: 0
-        case 12...13: 1
-        case 14...15: 2
-        case 16...17: 3
-        default: 4
+            case ...3: -4
+            case 4 ... 5: -3
+            case 6 ... 7: -2
+            case 8 ... 9: -1
+            case 10 ... 11: 0
+            case 12 ... 13: 1
+            case 14 ... 15: 2
+            case 16 ... 17: 3
+            default: 4
         }
     }
 
-    public var strMod: Int { Self.modifier(for: strength) + strengthBonus }
-    public var dexMod: Int { Self.modifier(for: dexterity) + dexterityBonus }
-    public var conMod: Int { Self.modifier(for: constitution) + constitutionBonus }
-    public var intMod: Int { Self.modifier(for: intelligence) + intelligenceBonus }
-    public var wisMod: Int { Self.modifier(for: wisdom) + wisdomBonus }
-    public var chaMod: Int { Self.modifier(for: charisma) + charismaBonus }
+    public var strMod: Int {
+        Self.modifier(for: strength) + strengthBonus
+    }
+
+    public var dexMod: Int {
+        Self.modifier(for: dexterity) + dexterityBonus
+    }
+
+    public var conMod: Int {
+        Self.modifier(for: constitution) + constitutionBonus
+    }
+
+    public var intMod: Int {
+        Self.modifier(for: intelligence) + intelligenceBonus
+    }
+
+    public var wisMod: Int {
+        Self.modifier(for: wisdom) + wisdomBonus
+    }
+
+    public var chaMod: Int {
+        Self.modifier(for: charisma) + charismaBonus
+    }
 
     public static let zero = AbilityScores(strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10)
 }

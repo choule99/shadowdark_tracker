@@ -5,61 +5,61 @@ struct CombatLogEntryView: View {
 
     private var icon: String {
         switch entry.event {
-        case .attackHit: "checkmark.circle"
-        case .attackMiss: "xmark.circle"
-        case .criticalHit: "star.fill"
-        case .criticalMiss: "exclamationmark.triangle"
-        case .initiative: "flag"
-        case .spellDC: "wand.and.stars"
-        case .damageTaken: "bolt.fill"
-        case .healed: "cross.fill"
-        case .death: "skull"
-        case .conditionAdded: "plus.circle"
-        case .conditionRemoved: "minus.circle"
-        case .turnStart: "arrowtriangle.right.fill"
-        case .roundStart: "clock"
-        case .customRoll: "dice"
-        case .combatantAdded: "person.badge.plus"
-        case .combatantRemoved: "person.badge.minus"
-        case .luckTokenAwarded: "star.circle.fill"
-        case .luckTokenUsed: "star.circle"
-        case .lightMishap: "flame"
-        case .wizardMishap: "wand.and.stars.inverse"
-        case .spellEffect: "wand.and.stars"
-        case .abilityUsed: "sparkles"
-        case .abilityRoll: "sparkles"
-        case .abilityRecharge: "arrow.clockwise"
-        case .abilityCheck: "dice"
+            case .attackHit: "checkmark.circle"
+            case .attackMiss: "xmark.circle"
+            case .criticalHit: "star.fill"
+            case .criticalMiss: "exclamationmark.triangle"
+            case .initiative: "flag"
+            case .spellDC: "wand.and.stars"
+            case .damageTaken: "bolt.fill"
+            case .healed: "cross.fill"
+            case .death: "skull"
+            case .conditionAdded: "plus.circle"
+            case .conditionRemoved: "minus.circle"
+            case .turnStart: "arrowtriangle.right.fill"
+            case .roundStart: "clock"
+            case .customRoll: "dice"
+            case .combatantAdded: "person.badge.plus"
+            case .combatantRemoved: "person.badge.minus"
+            case .luckTokenAwarded: "star.circle.fill"
+            case .luckTokenUsed: "star.circle"
+            case .lightMishap: "flame"
+            case .wizardMishap: "wand.and.stars.inverse"
+            case .spellEffect: "wand.and.stars"
+            case .abilityUsed: "sparkles"
+            case .abilityRoll: "sparkles"
+            case .abilityRecharge: "arrow.clockwise"
+            case .abilityCheck: "dice"
         }
     }
 
     private var color: Color {
         switch entry.event {
-        case .attackHit: .green
-        case .attackMiss: .secondary
-        case .criticalHit: .yellow
-        case .criticalMiss: .red
-        case .initiative: .blue
-        case .spellDC(let met): met ? .green : .red
-        case .damageTaken: .red
-        case .healed: .green
-        case .death: .red
-        case .conditionAdded: .orange
-        case .conditionRemoved: .secondary
-        case .turnStart: .accentColor
-        case .roundStart: .primary
-        case .customRoll: .purple
-        case .combatantAdded: .blue
-        case .combatantRemoved: .secondary
-        case .luckTokenAwarded: .yellow
-        case .luckTokenUsed: .yellow
-        case .lightMishap: .orange
-        case .wizardMishap(_, _, let isDevastation): isDevastation ? .red : .purple
-        case .spellEffect(_, _, let isCritical): isCritical ? .yellow : .purple
-        case .abilityUsed: .cyan
-        case .abilityRoll(_, _, let isCritical): isCritical ? .yellow : .cyan
-        case .abilityRecharge(_, let success): success ? .green : .secondary
-        case .abilityCheck: .blue
+            case .attackHit: .green
+            case .attackMiss: .secondary
+            case .criticalHit: .yellow
+            case .criticalMiss: .red
+            case .initiative: .blue
+            case let .spellDC(met): met ? .green : .red
+            case .damageTaken: .red
+            case .healed: .green
+            case .death: .red
+            case .conditionAdded: .orange
+            case .conditionRemoved: .secondary
+            case .turnStart: .accentColor
+            case .roundStart: .primary
+            case .customRoll: .purple
+            case .combatantAdded: .blue
+            case .combatantRemoved: .secondary
+            case .luckTokenAwarded: .yellow
+            case .luckTokenUsed: .yellow
+            case .lightMishap: .orange
+            case let .wizardMishap(_, _, isDevastation): isDevastation ? .red : .purple
+            case let .spellEffect(_, _, isCritical): isCritical ? .yellow : .purple
+            case .abilityUsed: .cyan
+            case let .abilityRoll(_, _, isCritical): isCritical ? .yellow : .cyan
+            case let .abilityRecharge(_, success): success ? .green : .secondary
+            case .abilityCheck: .blue
         }
     }
 

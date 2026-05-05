@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct GearSection: View {
     @Binding var character: PlayerCharacter
@@ -57,7 +57,7 @@ struct GearSection: View {
                     }
                     Spacer()
                     if itemBinding.wrappedValue.bundleSize != nil {
-                        Stepper("\(itemBinding.wrappedValue.quantity)", value: itemBinding.quantity, in: 0...999)
+                        Stepper("\(itemBinding.wrappedValue.quantity)", value: itemBinding.quantity, in: 0 ... 999)
                             .font(AppFont.mono)
                             .fixedSize()
                     }
@@ -109,14 +109,14 @@ struct AddGearItemSheet: View {
                     .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(2...4)
+                    .lineLimit(2 ... 4)
                 Toggle("Bundled (e.g. arrows)", isOn: $isBundled)
                     .font(AppFont.body)
                 if isBundled {
-                    Stepper("\(bundleSize) per slot", value: $bundleSize, in: 2...100)
+                    Stepper("\(bundleSize) per slot", value: $bundleSize, in: 2 ... 100)
                         .font(AppFont.mono)
                 } else {
-                    Stepper("\(slots) slot\(slots == 1 ? "" : "s")", value: $slots, in: 0...10)
+                    Stepper("\(slots) slot\(slots == 1 ? "" : "s")", value: $slots, in: 0 ... 10)
                         .font(AppFont.mono)
                 }
             }
@@ -128,7 +128,9 @@ struct AddGearItemSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         let item = GearItem(
                             name: name,
                             description: desc,
@@ -177,7 +179,7 @@ struct EditGearItemSheet: View {
                     .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(2...4)
+                    .lineLimit(2 ... 4)
                 HStack {
                     Text("Quantity").font(AppFont.label)
                     Spacer()
@@ -190,10 +192,10 @@ struct EditGearItemSheet: View {
                 Toggle("Bundled", isOn: $isBundled)
                     .font(AppFont.body)
                 if isBundled {
-                    Stepper("\(bundleSize) per slot", value: $bundleSize, in: 2...100)
+                    Stepper("\(bundleSize) per slot", value: $bundleSize, in: 2 ... 100)
                         .font(AppFont.mono)
                 } else {
-                    Stepper("\(slots) slot\(slots == 1 ? "" : "s")", value: $slots, in: 0...10)
+                    Stepper("\(slots) slot\(slots == 1 ? "" : "s")", value: $slots, in: 0 ... 10)
                         .font(AppFont.mono)
                 }
             }
@@ -205,7 +207,9 @@ struct EditGearItemSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         var updated = item
                         updated.name = name
                         updated.description = desc

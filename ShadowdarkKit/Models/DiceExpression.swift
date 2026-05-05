@@ -13,8 +13,12 @@ public struct DiceExpression: Codable, Equatable, Sendable {
 
     public var description: String {
         let base = "\(count)d\(sides)"
-        if modifier > 0 { return "\(base)+\(modifier)" }
-        if modifier < 0 { return "\(base)\(modifier)" }
+        if modifier > 0 {
+            return "\(base)+\(modifier)"
+        }
+        if modifier < 0 {
+            return "\(base)\(modifier)"
+        }
         return base
     }
 

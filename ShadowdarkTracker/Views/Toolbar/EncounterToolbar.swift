@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct AddCombatantSheet: View {
     let kind: CombatantKind
@@ -8,7 +8,7 @@ struct AddCombatantSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
-    @State private var characterClass: CharacterClass? = nil
+    @State private var characterClass: CharacterClass?
     @State private var ac = 10
     @State private var maxHP = 10
     @State private var dexMod = 0
@@ -38,7 +38,7 @@ struct AddCombatantSheet: View {
                 TextField("DEX Modifier", value: $dexMod, format: .number)
                     .font(AppFont.body)
                 if kind != .pc {
-                    Stepper("Quantity: \(quantity)", value: $quantity, in: 1...20)
+                    Stepper("Quantity: \(quantity)", value: $quantity, in: 1 ... 20)
                         .font(AppFont.body)
                 }
             }
@@ -50,9 +50,9 @@ struct AddCombatantSheet: View {
                 Spacer()
                 Button("Add") {
                     let allegiance: Allegiance = switch kind {
-                    case .pc: .ally
-                    case .monster: .enemy
-                    case .npc: .neutral
+                        case .pc: .ally
+                        case .monster: .enemy
+                        case .npc: .neutral
                     }
                     let names = manager.namesForAdding(baseName: name, count: quantity)
                     for label in names {

@@ -13,8 +13,8 @@ public enum SpellEffectTrigger: String, Codable, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .onSuccess: "On Success"
-        case .onFailure: "On Failure"
+            case .onSuccess: "On Success"
+            case .onFailure: "On Failure"
         }
     }
 }
@@ -44,13 +44,13 @@ public enum SpellDuration: Codable, Equatable, Sendable {
 
     public var label: String {
         switch self {
-        case .instant: return "Instant"
-        case .turns(let n): return n == 1 ? "1 turn" : "\(n) turns"
-        case .rounds(let n): return n == 1 ? "1 round" : "\(n) rounds"
-        case .minutes(let n): return n == 1 ? "1 minute" : "\(n) minutes"
-        case .hours(let n): return n == 1 ? "1 hour" : "\(n) hours"
-        case .days(let n): return n == 1 ? "1 day" : "\(n) days"
-        case .focus: return "Focus"
+            case .instant: "Instant"
+            case let .turns(n): n == 1 ? "1 turn" : "\(n) turns"
+            case let .rounds(n): n == 1 ? "1 round" : "\(n) rounds"
+            case let .minutes(n): n == 1 ? "1 minute" : "\(n) minutes"
+            case let .hours(n): n == 1 ? "1 hour" : "\(n) hours"
+            case let .days(n): n == 1 ? "1 day" : "\(n) days"
+            case .focus: "Focus"
         }
     }
 }
@@ -59,7 +59,10 @@ public struct Spell: Codable, Identifiable, Equatable, Sendable {
     public let id: UUID
     public var name: String
     public var tier: Int
-    public var dc: Int { 10 + tier }
+    public var dc: Int {
+        10 + tier
+    }
+
     public var effects: [SpellEffect]
     public var range: SpellRange
     public var duration: SpellDuration
@@ -67,7 +70,14 @@ public struct Spell: Codable, Identifiable, Equatable, Sendable {
     public var description: String
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, tier, effects, range, duration, requiresFocus, description
+        case id
+        case name
+        case tier
+        case effects
+        case range
+        case duration
+        case requiresFocus
+        case description
     }
 
     public init(

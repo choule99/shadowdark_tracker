@@ -1,0 +1,8 @@
+brew "git"
+brew "git-lfs"
+brew "mint"
+brew "ripgrep"
+brew "fd"
+brew "cloc"
+brew "xcresultparser"
+brew "gh"

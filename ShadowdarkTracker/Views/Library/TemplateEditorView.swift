@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct TemplateEditorView: View {
     @Environment(TemplateStore.self) private var templateStore
@@ -494,19 +494,23 @@ private enum DurationType: String, CaseIterable {
 
     var needsValue: Bool {
         switch self {
-        case .instant, .focus: false
-        case .rounds, .turns, .minutes, .hours: true
+            case .instant,
+                 .focus: false
+            case .rounds,
+                 .turns,
+                 .minutes,
+                 .hours: true
         }
     }
 
     func toSpellDuration(value: Int) -> SpellDuration {
         switch self {
-        case .instant: .instant
-        case .rounds: .rounds(value)
-        case .turns: .turns(value)
-        case .minutes: .minutes(value)
-        case .hours: .hours(value)
-        case .focus: .focus
+            case .instant: .instant
+            case .rounds: .rounds(value)
+            case .turns: .turns(value)
+            case .minutes: .minutes(value)
+            case .hours: .hours(value)
+            case .focus: .focus
         }
     }
 }

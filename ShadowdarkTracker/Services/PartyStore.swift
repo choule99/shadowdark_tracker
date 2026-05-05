@@ -1,7 +1,6 @@
 import Foundation
 
-@Observable
-final class PartyStore {
+@Observable final class PartyStore {
     var parties: [Party] = []
 
     private var directory: URL {
@@ -19,11 +18,15 @@ final class PartyStore {
     }
 
     func loadAll() {
-        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
+            return
+        }
         parties = files
             .filter { $0.pathExtension == "sdparty" }
             .compactMap { url in
-                guard let data = try? Data(contentsOf: url) else { return nil }
+                guard let data = try? Data(contentsOf: url) else {
+                    return nil
+                }
                 return try? FileService.decode(Party.self, from: data)
             }
             .sorted { $0.name < $1.name }

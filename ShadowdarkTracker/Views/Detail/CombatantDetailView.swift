@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct CombatantDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -9,10 +9,11 @@ struct CombatantDetailView: View {
         VStack(spacing: 0) {
             if let combatant = manager.selectedCombatant {
                 switch combatant.kind {
-                case .pc:
-                    PCDetailView(combatant: combatant)
-                case .monster, .npc:
-                    MonsterDetailView(combatant: combatant)
+                    case .pc:
+                        PCDetailView(combatant: combatant)
+                    case .monster,
+                         .npc:
+                        MonsterDetailView(combatant: combatant)
                 }
             } else {
                 ContentUnavailableView("No Selection", systemImage: SFSymbol.personCropCircle.rawValue, description: Text("Select a combatant from the initiative list"))

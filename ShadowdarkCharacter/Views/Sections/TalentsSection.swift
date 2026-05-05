@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct TalentsSection: View {
     @Binding var character: PlayerCharacter
@@ -30,7 +30,7 @@ struct TalentsSection: View {
                         Stepper(
                             "\(talent.currentCharges)/\(max)",
                             value: $talent.currentCharges,
-                            in: 0...max
+                            in: 0 ... max
                         )
                         .font(AppFont.mono)
                         .fixedSize()
@@ -46,7 +46,9 @@ struct TalentsSection: View {
                 }
             }
             .onDelete { indices in
-                if isEditing { character.talents.remove(atOffsets: indices) }
+                if isEditing {
+                    character.talents.remove(atOffsets: indices)
+                }
             }
 
             if isEditing || character.talents.isEmpty {
@@ -69,9 +71,13 @@ struct TalentsSection: View {
     }
 
     private func tapTalent(_ talent: Binding<Talent>) {
-        guard let dice = talent.wrappedValue.dice else { return }
+        guard let dice = talent.wrappedValue.dice else {
+            return
+        }
         if talent.wrappedValue.maxCharges != nil {
-            guard talent.wrappedValue.currentCharges > 0 else { return }
+            guard talent.wrappedValue.currentCharges > 0 else {
+                return
+            }
             talent.wrappedValue.currentCharges -= 1
         }
         let roll = DiceRoller.roll(dice)
@@ -105,7 +111,7 @@ struct AddTalentSheet: View {
                     .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(2...4)
+                    .lineLimit(2 ... 4)
                 HStack {
                     Text("Dice").font(AppFont.label)
                     Spacer()
@@ -117,7 +123,7 @@ struct AddTalentSheet: View {
                 Toggle("Limited uses", isOn: $hasCharges)
                     .font(AppFont.body)
                 if hasCharges {
-                    Stepper("Max charges: \(maxCharges)", value: $maxCharges, in: 1...20)
+                    Stepper("Max charges: \(maxCharges)", value: $maxCharges, in: 1 ... 20)
                         .font(AppFont.mono)
                 }
             }
@@ -129,7 +135,9 @@ struct AddTalentSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         let talent = Talent(
                             name: name,
                             description: desc,
@@ -175,7 +183,7 @@ struct EditTalentSheet: View {
                     .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(2...4)
+                    .lineLimit(2 ... 4)
                 HStack {
                     Text("Dice").font(AppFont.label)
                     Spacer()
@@ -187,7 +195,7 @@ struct EditTalentSheet: View {
                 Toggle("Limited uses", isOn: $hasCharges)
                     .font(AppFont.body)
                 if hasCharges {
-                    Stepper("Max charges: \(maxCharges)", value: $maxCharges, in: 1...20)
+                    Stepper("Max charges: \(maxCharges)", value: $maxCharges, in: 1 ... 20)
                         .font(AppFont.mono)
                 }
             }
@@ -199,7 +207,9 @@ struct EditTalentSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         var updated = talent
                         updated.name = name
                         updated.description = desc

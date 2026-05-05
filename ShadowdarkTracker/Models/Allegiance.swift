@@ -7,9 +7,9 @@ enum Allegiance: String, Codable, CaseIterable, Sendable {
 
     var color: Color {
         switch self {
-        case .ally: .green
-        case .enemy: .red
-        case .neutral: .gray
+            case .ally: .green
+            case .enemy: .red
+            case .neutral: .gray
         }
     }
 

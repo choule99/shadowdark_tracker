@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct LanguagesSection: View {
     @Binding var character: PlayerCharacter
@@ -45,7 +45,9 @@ private struct AddLanguageSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
                         let trimmed = name.trimmingCharacters(in: .whitespaces)
-                        guard !trimmed.isEmpty else { return }
+                        guard !trimmed.isEmpty else {
+                            return
+                        }
                         onAdd(trimmed)
                         dismiss()
                     }

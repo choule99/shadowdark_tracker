@@ -1,11 +1,11 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct QuickRollSheet: View {
-    var onRoll: ((RollResult) -> Void)? = nil
+    var onRoll: ((RollResult) -> Void)?
     var hasLuckToken: Bool = false
-    var onUseLuck: (() -> Void)? = nil
+    var onUseLuck: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var label = ""
     @State private var diceText = ""
@@ -29,7 +29,7 @@ struct QuickRollSheet: View {
                         rollDetailView(detail)
                     }
 
-                    if hasLuckToken && !usedLuck {
+                    if hasLuckToken, !usedLuck {
                         Button {
                             usedLuck = true
                             onUseLuck?()
@@ -74,7 +74,9 @@ struct QuickRollSheet: View {
                     Divider()
 
                     Button {
-                        guard let expr = parsedExpression else { return }
+                        guard let expr = parsedExpression else {
+                            return
+                        }
                         roll(expr: expr, mode: .normal)
                     } label: {
                         Text("Normal")
@@ -85,7 +87,9 @@ struct QuickRollSheet: View {
                     .disabled(parsedExpression == nil)
 
                     Button {
-                        guard let expr = parsedExpression else { return }
+                        guard let expr = parsedExpression else {
+                            return
+                        }
                         roll(expr: expr, mode: .advantage)
                     } label: {
                         Text("Advantage")
@@ -97,7 +101,9 @@ struct QuickRollSheet: View {
                     .disabled(parsedExpression == nil)
 
                     Button {
-                        guard let expr = parsedExpression else { return }
+                        guard let expr = parsedExpression else {
+                            return
+                        }
                         roll(expr: expr, mode: .disadvantage)
                     } label: {
                         Text("Disadvantage")
@@ -183,7 +189,6 @@ struct QuickRollSheet: View {
         }
     }
 
-    @ViewBuilder
     private func rollDetailView(_ detail: RollDetail) -> some View {
         VStack(spacing: 8) {
             Text(detail.label)

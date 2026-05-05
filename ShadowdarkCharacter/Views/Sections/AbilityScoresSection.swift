@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct AbilityScoresSection: View {
     @Binding var character: PlayerCharacter
@@ -9,12 +9,48 @@ struct AbilityScoresSection: View {
 
     var body: some View {
         Section {
-            AbilityRow(label: "STR", score: $character.abilityScores.strength, bonus: $character.abilityScores.strengthBonus, isEditing: isEditing, onTap: { tapAbility("STR", modifier: character.abilityScores.strMod) })
-            AbilityRow(label: "DEX", score: $character.abilityScores.dexterity, bonus: $character.abilityScores.dexterityBonus, isEditing: isEditing, onTap: { tapAbility("DEX", modifier: character.abilityScores.dexMod) })
-            AbilityRow(label: "CON", score: $character.abilityScores.constitution, bonus: $character.abilityScores.constitutionBonus, isEditing: isEditing, onTap: { tapAbility("CON", modifier: character.abilityScores.conMod) })
-            AbilityRow(label: "INT", score: $character.abilityScores.intelligence, bonus: $character.abilityScores.intelligenceBonus, isEditing: isEditing, onTap: { tapAbility("INT", modifier: character.abilityScores.intMod) })
-            AbilityRow(label: "WIS", score: $character.abilityScores.wisdom, bonus: $character.abilityScores.wisdomBonus, isEditing: isEditing, onTap: { tapAbility("WIS", modifier: character.abilityScores.wisMod) })
-            AbilityRow(label: "CHA", score: $character.abilityScores.charisma, bonus: $character.abilityScores.charismaBonus, isEditing: isEditing, onTap: { tapAbility("CHA", modifier: character.abilityScores.chaMod) })
+            AbilityRow(
+                label: "STR",
+                score: $character.abilityScores.strength,
+                bonus: $character.abilityScores.strengthBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("STR", modifier: character.abilityScores.strMod) }
+            )
+            AbilityRow(
+                label: "DEX",
+                score: $character.abilityScores.dexterity,
+                bonus: $character.abilityScores.dexterityBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("DEX", modifier: character.abilityScores.dexMod) }
+            )
+            AbilityRow(
+                label: "CON",
+                score: $character.abilityScores.constitution,
+                bonus: $character.abilityScores.constitutionBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("CON", modifier: character.abilityScores.conMod) }
+            )
+            AbilityRow(
+                label: "INT",
+                score: $character.abilityScores.intelligence,
+                bonus: $character.abilityScores.intelligenceBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("INT", modifier: character.abilityScores.intMod) }
+            )
+            AbilityRow(
+                label: "WIS",
+                score: $character.abilityScores.wisdom,
+                bonus: $character.abilityScores.wisdomBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("WIS", modifier: character.abilityScores.wisMod) }
+            )
+            AbilityRow(
+                label: "CHA",
+                score: $character.abilityScores.charisma,
+                bonus: $character.abilityScores.charismaBonus,
+                isEditing: isEditing,
+                onTap: { tapAbility("CHA", modifier: character.abilityScores.chaMod) }
+            )
         } header: {
             HStack {
                 Text("Ability Scores")
@@ -60,7 +96,7 @@ private struct AbilityRow: View {
                 Text(label)
                     .font(AppFont.labelBold)
                     .frame(width: 40, alignment: .leading)
-                Stepper("\(score)", value: $score, in: 1...20)
+                Stepper("\(score)", value: $score, in: 1 ... 20)
                     .font(AppFont.mono)
                 Text(modifierText)
                     .font(AppFont.monoBold)

@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct MonsterDetailView: View {
     @Environment(EncounterManager.self) private var manager
@@ -134,7 +134,7 @@ struct MonsterDetailView: View {
                         .textFieldStyle(.roundedBorder)
                         .font(AppFont.body)
                         .frame(width: 56)
-                    
+
                     Button("Damage") {
                         manager.applyDamage(to: combatant.id, amount: hpAmount)
                         hpAmount = 0
@@ -212,7 +212,7 @@ struct MonsterDetailView: View {
 private struct StatBlock: View {
     let label: String
     let value: String
-    var icon: String? = nil
+    var icon: String?
 
     var body: some View {
         VStack(spacing: 2) {
@@ -237,7 +237,9 @@ private struct AbilityView: View {
     let score: Int
     let combatantID: UUID
 
-    private var mod: Int { AbilityScores.modifier(for: score) }
+    private var mod: Int {
+        AbilityScores.modifier(for: score)
+    }
 
     var body: some View {
         Menu {
@@ -456,7 +458,7 @@ private struct SpecialAbilityRowView: View {
                 }
 
                 // Recharge button if applicable
-                if ability.hasRecharge && !ability.isAvailable {
+                if ability.hasRecharge, !ability.isAvailable {
                     Button {
                         manager.rollRecharge(ability.id, on: combatantID)
                     } label: {

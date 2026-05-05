@@ -31,7 +31,9 @@ public struct GearItem: Codable, Identifiable, Equatable, Sendable {
 
     public var totalSlots: Int {
         if let bundle = bundleSize, bundle > 0 {
-            guard quantity > 0 else { return 0 }
+            guard quantity > 0 else {
+                return 0
+            }
             return (quantity + bundle - 1) / bundle
         }
         return quantity * slots

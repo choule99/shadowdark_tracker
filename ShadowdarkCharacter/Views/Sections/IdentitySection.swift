@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct IdentitySection: View {
     @Binding var character: PlayerCharacter
@@ -26,7 +26,7 @@ struct IdentitySection: View {
             HStack {
                 Text("Level").font(AppFont.label)
                 Spacer()
-                Stepper("\(character.level)", value: $character.level, in: 1...10)
+                Stepper("\(character.level)", value: $character.level, in: 1 ... 10)
                     .font(AppFont.mono)
             }
 

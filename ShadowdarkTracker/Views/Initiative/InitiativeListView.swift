@@ -1,5 +1,5 @@
-import SwiftUI
 import SFSafeSymbols
+import SwiftUI
 
 struct InitiativeListView: View {
     @Environment(EncounterManager.self) private var manager
@@ -10,7 +10,7 @@ struct InitiativeListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12){
+            HStack(spacing: 12) {
 
                 Button {
                     if isEditingInitiative {
@@ -24,7 +24,7 @@ struct InitiativeListView: View {
                 }
                 .foregroundStyle(isEditingInitiative ? .blue : .secondary)
                 .help(isEditingInitiative ? "Done editing initiative" : "Edit initiative scores")
-                
+
                 Text("Initiative")
                     .font(AppFont.heading)
 
@@ -125,7 +125,9 @@ struct InitiativeListView: View {
         }
         .alert("Remove Combatant?", isPresented: Binding(
             get: { combatantToRemove != nil },
-            set: { if !$0 { combatantToRemove = nil } }
+            set: { if !$0 {
+                combatantToRemove = nil
+            } }
         )) {
             Button("Remove", role: .destructive) {
                 if let id = combatantToRemove {

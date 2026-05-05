@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct SpellsSection: View {
     @Binding var character: PlayerCharacter
@@ -61,7 +61,9 @@ struct SpellsSection: View {
                 }
             }
             .onDelete { indices in
-                if isEditing { character.spells.remove(atOffsets: indices) }
+                if isEditing {
+                    character.spells.remove(atOffsets: indices)
+                }
             }
 
             if isEditing || character.spells.isEmpty {
@@ -104,7 +106,7 @@ struct AddSpellSheet: View {
                     .font(AppFont.body)
                 HStack {
                     Text("Tier").font(AppFont.label)
-                    Stepper("\(tier)", value: $tier, in: 1...5)
+                    Stepper("\(tier)", value: $tier, in: 1 ... 5)
                         .font(AppFont.mono)
                 }
                 HStack {
@@ -122,7 +124,7 @@ struct AddSpellSheet: View {
                 .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(3...6)
+                    .lineLimit(3 ... 6)
 
                 Section("Effects") {
                     ForEach(effects) { effect in
@@ -172,7 +174,9 @@ struct AddSpellSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         let spell = Spell(
                             name: name,
                             tier: tier,
@@ -222,7 +226,7 @@ struct EditSpellSheet: View {
                     .font(AppFont.body)
                 HStack {
                     Text("Tier").font(AppFont.label)
-                    Stepper("\(tier)", value: $tier, in: 1...5)
+                    Stepper("\(tier)", value: $tier, in: 1 ... 5)
                         .font(AppFont.mono)
                 }
                 HStack {
@@ -240,7 +244,7 @@ struct EditSpellSheet: View {
                 .font(AppFont.body)
                 TextField("Description", text: $desc, axis: .vertical)
                     .font(AppFont.body)
-                    .lineLimit(3...6)
+                    .lineLimit(3 ... 6)
 
                 Section("Effects") {
                     ForEach(effects) { effect in
@@ -290,7 +294,9 @@ struct EditSpellSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard !name.isEmpty else { return }
+                        guard !name.isEmpty else {
+                            return
+                        }
                         var updated = spell
                         updated.name = name
                         updated.tier = tier

@@ -21,7 +21,7 @@ enum CombatLogEvent: Codable, Equatable, Sendable {
     case turnStart
     case roundStart(round: Int)
 
-    // Custom
+    /// Custom
     case customRoll(total: Int)
 
     // Encounter management
@@ -36,7 +36,7 @@ enum CombatLogEvent: Codable, Equatable, Sendable {
     case lightMishap(LightMishap)
     case wizardMishap(tier: WizardMishapTier, mishaps: [WizardMishap], isDevastation: Bool)
 
-    // Spell effects
+    /// Spell effects
     case spellEffect(name: String, total: Int, isCritical: Bool)
 
     // Special abilities
@@ -85,5 +85,5 @@ struct CombatLogEntry: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-// Keep typealias for migration ease
+/// Keep typealias for migration ease
 typealias RollLogEntry = CombatLogEntry

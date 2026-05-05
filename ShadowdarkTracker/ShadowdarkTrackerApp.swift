@@ -1,8 +1,7 @@
-import SwiftUI
 import Combine
+import SwiftUI
 
-@main
-struct ShadowdarkTrackerApp: App {
+@main struct ShadowdarkTrackerApp: App {
     @State private var manager = EncounterManager()
     @State private var partyStore = PartyStore()
     @State private var templateStore = TemplateStore()

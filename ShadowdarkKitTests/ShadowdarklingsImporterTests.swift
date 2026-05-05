@@ -1,11 +1,10 @@
-import Testing
 import Foundation
 @testable import ShadowdarkKit
+import Testing
 
-@Suite("ShadowdarklingsImporter")
-struct ShadowdarklingsImporterTests {
+@Suite("ShadowdarklingsImporter") struct ShadowdarklingsImporterTests {
 
-    // Ralina Baggins — Level 1 Halfling Thief from shadowdarklings.net
+    /// Ralina Baggins — Level 1 Halfling Thief from shadowdarklings.net
     static let ralinaBagginsJSON = """
     {
       "name": "Ralina Baggins",

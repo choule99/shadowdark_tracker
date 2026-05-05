@@ -1,5 +1,5 @@
-import Foundation
 import AppKit
+import Foundation
 import ShadowdarkKit
 
 enum FileService {
@@ -29,7 +29,9 @@ enum FileService {
         panel.nameFieldStringValue = "\(encounter.name).sdenc"
         panel.directoryURL = encountersDirectory
 
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
         let data = try ShadowdarkCoder.encode(encounter)
         try data.write(to: url)
     }
@@ -39,7 +41,9 @@ enum FileService {
         panel.title = "Load Encounter"
         panel.directoryURL = encountersDirectory
 
-        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return nil
+        }
         let data = try Data(contentsOf: url)
         return try ShadowdarkCoder.decode(Encounter.self, from: data)
     }
@@ -50,7 +54,9 @@ enum FileService {
         panel.allowsMultipleSelection = true
         panel.message = "Select one or more .sdenc files to import"
 
-        guard panel.runModal() == .OK else { return 0 }
+        guard panel.runModal() == .OK else {
+            return 0
+        }
 
         ensureDirectories()
         let fm = FileManager.default
@@ -74,12 +80,16 @@ enum FileService {
 
     static func autoSaveEncounter(_ encounter: Encounter) {
         ensureDirectories()
-        guard let data = try? ShadowdarkCoder.encode(encounter) else { return }
+        guard let data = try? ShadowdarkCoder.encode(encounter) else {
+            return
+        }
         try? data.write(to: autoSaveURL)
     }
 
     static func loadAutoSave() -> Encounter? {
-        guard let data = try? Data(contentsOf: autoSaveURL) else { return nil }
+        guard let data = try? Data(contentsOf: autoSaveURL) else {
+            return nil
+        }
         return try? ShadowdarkCoder.decode(Encounter.self, from: data)
     }
 
@@ -89,7 +99,7 @@ enum FileService {
 
     // MARK: - Generic
 
-    static func encode<T: Encodable>(_ value: T) throws -> Data {
+    static func encode(_ value: some Encodable) throws -> Data {
         try ShadowdarkCoder.encode(value)
     }
 

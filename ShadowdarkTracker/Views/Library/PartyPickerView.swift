@@ -1,6 +1,6 @@
-import SwiftUI
-import ShadowdarkKit
 import SFSafeSymbols
+import ShadowdarkKit
+import SwiftUI
 
 struct PartyPickerView: View {
     @Environment(EncounterManager.self) private var manager
@@ -149,7 +149,7 @@ struct PartyEditorSheet: View {
 
     // New member fields
     @State private var newName = ""
-    @State private var newClass: CharacterClass? = nil
+    @State private var newClass: CharacterClass?
     @State private var newLevel = 0
     @State private var newAC = 10
     @State private var newMaxHP = 10
@@ -170,7 +170,7 @@ struct PartyEditorSheet: View {
                 Text("Members")
                     .font(AppFont.labelBold)
                 Spacer()
-                if !currentPCs.isEmpty && existingParty == nil {
+                if !currentPCs.isEmpty, existingParty == nil {
                     Button("Add Current PCs") {
                         for pc in currentPCs where !members.contains(where: { $0.name == pc.name }) {
                             members.append(pc)

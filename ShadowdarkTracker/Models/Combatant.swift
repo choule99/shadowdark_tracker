@@ -8,9 +8,9 @@ enum CombatantKind: String, Codable, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .pc: "PC"
-        case .monster: "Monster"
-        case .npc: "NPC"
+            case .pc: "PC"
+            case .monster: "Monster"
+            case .npc: "NPC"
         }
     }
 }
@@ -42,7 +42,9 @@ struct Combatant: Codable, Identifiable, Equatable, Sendable {
     var isDarkAdapted: Bool
     var hasLuckToken: Bool
 
-    var isAlive: Bool { currentHP > 0 }
+    var isAlive: Bool {
+        currentHP > 0
+    }
 
     init(
         id: UUID = UUID(),

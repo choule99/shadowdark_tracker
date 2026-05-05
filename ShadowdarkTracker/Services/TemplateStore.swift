@@ -1,8 +1,7 @@
-import Foundation
 import AppKit
+import Foundation
 
-@Observable
-final class TemplateStore {
+@Observable final class TemplateStore {
     var templates: [CombatantTemplate] = []
 
     private var directory: URL {
@@ -20,11 +19,15 @@ final class TemplateStore {
     }
 
     func loadAll() {
-        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
+            return
+        }
         templates = files
             .filter { $0.pathExtension == "sdtemplate" }
             .compactMap { url in
-                guard let data = try? Data(contentsOf: url) else { return nil }
+                guard let data = try? Data(contentsOf: url) else {
+                    return nil
+                }
                 return try? FileService.decode(CombatantTemplate.self, from: data)
             }
             .sorted { $0.name < $1.name }
@@ -43,12 +46,16 @@ final class TemplateStore {
         panel.allowsMultipleSelection = true
         panel.message = "Select one or more .sdtemplate files to import"
 
-        guard panel.runModal() == .OK else { return 0 }
+        guard panel.runModal() == .OK else {
+            return 0
+        }
 
         var count = 0
         for url in panel.urls {
             guard let data = try? Data(contentsOf: url),
-                  let template = try? FileService.decode(CombatantTemplate.self, from: data) else { continue }
+                  let template = try? FileService.decode(CombatantTemplate.self, from: data) else {
+                continue
+            }
             try? save(template)
             count += 1
         }

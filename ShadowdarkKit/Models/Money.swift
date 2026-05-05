@@ -11,6 +11,11 @@ public struct Money: Codable, Equatable, Sendable {
         self.cp = cp
     }
 
-    public var totalCoins: Int { gp + sp + cp }
-    public var slots: Int { totalCoins / 100 }
+    public var totalCoins: Int {
+        gp + sp + cp
+    }
+
+    public var slots: Int {
+        totalCoins / 100
+    }
 }

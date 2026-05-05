@@ -1,6 +1,6 @@
-import SwiftUI
 import AppKit
 import SFSafeSymbols
+import SwiftUI
 
 struct TemplateLibraryView: View {
     @Environment(EncounterManager.self) private var manager
@@ -12,11 +12,13 @@ struct TemplateLibraryView: View {
     @State private var quantities: [UUID: Int] = [:]
 
     private var filtered: [CombatantTemplate] {
-        if searchText.isEmpty { return templateStore.templates }
+        if searchText.isEmpty {
+            return templateStore.templates
+        }
         let query = searchText.lowercased()
         return templateStore.templates.filter {
             $0.name.lowercased().contains(query) ||
-            $0.tags.contains { $0.lowercased().contains(query) }
+                $0.tags.contains { $0.lowercased().contains(query) }
         }
     }
 
@@ -60,7 +62,7 @@ struct TemplateLibraryView: View {
                                 get: { quantities[template.id, default: 1] },
                                 set: { quantities[template.id] = $0 }
                             ),
-                            in: 1...20
+                            in: 1 ... 20
                         )
                         .font(AppFont.body)
                         .fixedSize()
@@ -134,7 +136,7 @@ private struct TagWrapLayout: Layout {
 
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth && x > 0 {
+            if x + size.width > maxWidth, x > 0 {
                 x = 0
                 y += rowHeight + lineSpacing
                 rowHeight = 0
@@ -166,7 +168,7 @@ private struct TagFlowView: View {
     let tags: [String]
 
     var body: some View {
-        TagWrapLayout() {
+        TagWrapLayout {
             Text(kind)
                 .font(AppFont.small)
                 .padding(.horizontal, 4)

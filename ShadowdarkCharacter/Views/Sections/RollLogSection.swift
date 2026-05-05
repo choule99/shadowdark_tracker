@@ -1,5 +1,5 @@
-import SwiftUI
 import ShadowdarkKit
+import SwiftUI
 
 struct RollLogSection: View {
     @Binding var rollLog: [RollLogEntry]
@@ -18,7 +18,6 @@ struct RollLogSection: View {
         }
     }
 
-    @ViewBuilder
     private func rollEntryRow(_ entry: RollLogEntry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -52,8 +51,7 @@ struct RollLogSection: View {
         }
     }
 
-    @ViewBuilder
-    private func rollSummary(_ entry: RollLogEntry) -> some View {
+    @ViewBuilder private func rollSummary(_ entry: RollLogEntry) -> some View {
         if let first = entry.rolls.first {
             HStack(spacing: 6) {
                 if first.isNat20 {
@@ -87,7 +85,6 @@ struct RollLogSection: View {
         }
     }
 
-    @ViewBuilder
     private func rollDetailRow(_ detail: RollDetailEntry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(detail.label)

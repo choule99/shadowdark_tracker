@@ -1,9 +1,16 @@
 import Foundation
 
 public enum Ability: String, Codable, CaseIterable, Sendable {
-    case str, dex, con, int, wis, cha
+    case str
+    case dex
+    case con
+    case int
+    case wis
+    case cha
 
-    public var label: String { rawValue.uppercased() }
+    public var label: String {
+        rawValue.uppercased()
+    }
 }
 
 public struct AbilityCheck: Codable, Equatable, Sendable {
@@ -15,7 +22,9 @@ public struct AbilityCheck: Codable, Equatable, Sendable {
         self.ability = ability
     }
 
-    public var label: String { "DC \(dc) \(ability.label)" }
+    public var label: String {
+        "DC \(dc) \(ability.label)"
+    }
 }
 
 public struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
@@ -50,10 +59,14 @@ public struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
         self.isAvailable = true
     }
 
-    public var hasRecharge: Bool { rechargeOn != nil }
+    public var hasRecharge: Bool {
+        rechargeOn != nil
+    }
 
     public var rechargeLabel: String? {
-        guard let min = rechargeOn else { return nil }
+        guard let min = rechargeOn else {
+            return nil
+        }
         if min == 6 {
             return "Recharge 6"
         } else {
@@ -62,7 +75,9 @@ public struct SpecialAbility: Codable, Identifiable, Equatable, Sendable {
     }
 
     public var canUse: Bool {
-        guard isAvailable else { return false }
+        guard isAvailable else {
+            return false
+        }
         if let remaining = usesRemaining {
             return remaining > 0
         }
